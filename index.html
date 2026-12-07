@@ -23,7 +23,7 @@
   --bg:#F4F5FB; --surface:#FFFFFF; --ink:#0F1733; --muted:#5C6584; --line:#E1E4F0;
   --accent:#161E5C; --mark:#FDC316; --mark-ink:#161E5C; --bar:rgba(255,255,255,.97); --hdr-sub:#B9BEE6;
   --t0:#2D7BFF; --t1:#7C4DDB; --t2:#E0457B; --t3:#1FA05F; --t4:#E8650A; --t5:#0E93A8;
-  --shadow:0 12px 30px rgba(22,30,92,.2);
+  --shadow:0 12px 30px rgba(22,30,92,.2); --home-bg:#161E5C;
   --f-display:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
   --f-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   color-scheme:light;
@@ -31,13 +31,13 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --navy:#10174A; --bg:#0A0F2E; --surface:#141B4A; --ink:#EEF0FC; --muted:#A5ACD3; --line:#262E69;
-    --accent:#FDC316; --bar:rgba(20,27,74,.97); --shadow:0 12px 30px rgba(0,0,0,.55);
+    --accent:#FDC316; --bar:rgba(20,27,74,.97); --shadow:0 12px 30px rgba(0,0,0,.55); --home-bg:#2B3590;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --navy:#10174A; --bg:#0A0F2E; --surface:#141B4A; --ink:#EEF0FC; --muted:#A5ACD3; --line:#262E69;
-  --accent:#FDC316; --bar:rgba(20,27,74,.97); --shadow:0 12px 30px rgba(0,0,0,.55);
+  --accent:#FDC316; --bar:rgba(20,27,74,.97); --shadow:0 12px 30px rgba(0,0,0,.55); --home-bg:#2B3590;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -138,14 +138,16 @@ details.month .list{padding-bottom:8px}
 }
 .side{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; height:100%; text-decoration:none; color:var(--muted); font:700 .6875rem var(--f-body); position:relative}
 .side svg{width:24px; height:24px}
+.side .ico{display:grid; place-items:center; width:56px; height:32px; border-radius:16px; transition:background .2s, color .2s}
 .side[aria-current="page"]{color:var(--accent)}
-.side[aria-current="page"]::after{content:""; position:absolute; bottom:6px; width:5px; height:5px; border-radius:50%; background:var(--yellow)}
+.side[aria-current="page"] .ico{background:var(--yellow); color:var(--navy)}
 .home{display:flex; flex-direction:column; align-items:center; gap:3px; margin-top:-36px; text-decoration:none; justify-self:center}
-.home .circle{width:68px; height:68px; border-radius:50%; display:grid; place-items:center; background:var(--yellow); color:var(--navy); box-shadow:0 0 0 6px var(--surface), 0 10px 20px rgba(253,195,22,.45)}
+.home .circle{width:68px; height:68px; border-radius:50%; display:grid; place-items:center; background:var(--home-bg); color:#fff; box-shadow:0 0 0 6px var(--surface), 0 10px 20px rgba(22,30,92,.3); transition:background .2s, color .2s}
+.home[aria-current="page"] .circle{background:var(--yellow); color:var(--navy); box-shadow:0 0 0 6px var(--surface), 0 10px 20px rgba(253,195,22,.45)}
 .home .circle svg{width:30px; height:30px}
 .home .lbl{font:700 .6875rem var(--f-body); color:var(--muted)}
 .home[aria-current="page"] .lbl{color:var(--accent)}
-@media (prefers-reduced-motion: reduce){ .dot,details.month > summary::after{transition:none} }
+@media (prefers-reduced-motion: reduce){ .dot,details.month > summary::after,.side .ico,.home .circle{transition:none} }
 </style>
 </head>
 <body>
@@ -219,9 +221,9 @@ details.month .list{padding-bottom:8px}
 
 <nav class="dock" aria-label="Sections">
   <div class="dock-in">
-    <a class="side" href="#birthdays" data-tab="birthdays"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Birthdays</a>
+    <a class="side" href="#birthdays" data-tab="birthdays"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>Birthdays</a>
     <a class="home" href="#home" data-tab="home" aria-label="Home"><span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span><span class="lbl">Home</span></a>
-    <a class="side" href="#gallery" data-tab="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>Gallery</a>
+    <a class="side" href="#gallery" data-tab="gallery"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></span>Gallery</a>
   </div>
 </nav>
 
