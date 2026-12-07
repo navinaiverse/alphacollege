@@ -72,15 +72,17 @@ p{margin:0}
 .view{display:contents}
 
 /* carousel */
-.carousel{position:relative; border-radius:24px; overflow:hidden; background:var(--surface); box-shadow:0 10px 26px rgba(22,30,92,.16)}
+.carousel{position:relative; border-radius:20px; overflow:hidden; background:var(--surface); box-shadow:0 10px 26px rgba(22,30,92,.16)}
 .track{display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; min-width:0}
 .track::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%; scroll-snap-align:start; margin:0}
-.slide img{display:block; width:100%; aspect-ratio:4/5; object-fit:cover; max-width:100%}
-.cbtn{position:absolute; bottom:14px; width:42px; height:42px; border-radius:50%; border:0; cursor:pointer; background:var(--yellow); color:var(--navy); display:grid; place-items:center; box-shadow:0 4px 12px rgba(0,0,0,.25)}
-.cbtn.prev{right:64px}.cbtn.next{right:14px}
-.cbtn svg{width:18px; height:18px}
-.dots{position:absolute; left:16px; bottom:26px; display:flex; gap:6px}
+.slide{flex:0 0 100%; scroll-snap-align:start; margin:0; position:relative; aspect-ratio:16/9; overflow:hidden; background:var(--navy)}
+.slide img{position:relative; display:block; width:100%; height:100%; object-fit:cover; max-width:100%}
+.slide.fit img{object-fit:contain}
+.slide.fit::before{content:""; position:absolute; inset:-24px; background:var(--src) center/cover; filter:blur(20px) brightness(.75)}
+.cbtn{position:absolute; bottom:10px; width:36px; height:36px; border-radius:50%; border:0; cursor:pointer; background:var(--yellow); color:var(--navy); display:grid; place-items:center; box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.cbtn.prev{right:54px}.cbtn.next{right:10px}
+.cbtn svg{width:16px; height:16px}
+.dots{position:absolute; left:14px; bottom:20px; display:flex; gap:6px}
 .dot{width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.6); transition:width .2s, background .2s}
 .dot.on{width:22px; background:var(--yellow); border-radius:4px}
 :focus-visible{outline:3px solid var(--t0); outline-offset:2px}
@@ -174,10 +176,6 @@ details.month .list{padding-bottom:8px}
     <div class="card navy">
       <h2>Our corner</h2>
       <p class="muted">Old photos, the albums we keep adding to, and everyone's birthday in one place, so nobody gets missed.</p>
-      <div class="btn-row" style="margin-top:6px">
-        <a class="btn primary" href="#gallery">Open gallery</a>
-        <a class="btn" href="#birthdays">See birthdays</a>
-      </div>
     </div>
 
     <div class="card" id="home-next">
@@ -305,6 +303,7 @@ details.month .list{padding-bottom:8px}
       var img=document.createElement('img'); img.alt='Alpha College photo '+(i+1);
       img.decoding='async'; if(i>0) img.loading='lazy';
       img.onerror=function(){ f.remove(); rebuildDots(); };
+      img.onload=function(){ if(img.naturalHeight && img.naturalWidth/img.naturalHeight<1.35){ f.classList.add('fit'); f.style.setProperty('--src','url("'+img.currentSrc+'")'); } };
       img.src='carousel/'+encodeURIComponent(it.n)+(it.v?'?v='+it.v:'');
       f.appendChild(img); track.appendChild(f);
     });
