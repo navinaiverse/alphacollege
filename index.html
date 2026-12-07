@@ -207,19 +207,19 @@ textarea{min-height:96px; resize:vertical}
 
     <div id="home-today"></div>
 
-    <div class="card navy">
+    <div class="card navy" hidden>
       <h2 id="corner-title">Our corner</h2>
       <p class="muted" id="corner-text">Old photos, the albums we keep adding to, and everyone's birthday in one place, so nobody gets missed.</p>
+    </div>
+
+    <div class="card" id="home-next">
+      <h2>Upcoming birthdays</h2>
+      <ul class="list" id="home-next-list"></ul>
     </div>
 
     <div class="card" id="home-tl">
       <h2>Our meet-ups</h2>
       <ol class="tl" id="tl-list"></ol>
-    </div>
-
-    <div class="card" id="home-next">
-      <h2>Coming up</h2>
-      <ul class="list" id="home-next-list"></ul>
     </div>
   </section>
 
@@ -294,7 +294,7 @@ textarea{min-height:96px; resize:vertical}
         <p class="muted small">Photos are resized to fit 1080 px and about 300 KB before upload. They appear in the order of their numbers; new ones go at the end.</p>
       </div>
 
-      <div class="card">
+      <div class="card" hidden>
         <h2>Welcome card</h2>
         <div class="field"><label for="adm-title">Title</label><input id="adm-title" type="text"></div>
         <div class="field"><label for="adm-text">Text</label><textarea id="adm-text"></textarea></div>
