@@ -102,6 +102,14 @@ p{margin:0}
 .seg button{flex:1;border:0;background:transparent;color:var(--muted);font:600 14px Inter,sans-serif;padding:10px 8px;border-radius:999px;cursor:pointer}
 .seg button.on{background:var(--navy);color:#fff}
 .card .tag{margin:0;font-weight:600;color:var(--yellow);font-size:15px}
+.tl-row{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:10px}
+.tl-pick{width:52px;height:52px;border-radius:14px;background:var(--line);flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:22px;cursor:pointer}
+.tl-pick img{width:100%;height:100%;object-fit:cover}
+.tl-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.tl-fields input{width:100%;min-width:0}
+.tl-ctl{display:flex;flex-direction:column;gap:4px;flex:none}
+.tl-ctl .x{height:30px!important;width:38px}
+.tl-ctl button:disabled{opacity:.3}
 .card.navy{background:var(--navy); border-color:transparent; color:#fff}
 .card.navy .muted{color:var(--hdr-sub)}
 .today{background:var(--mark); color:var(--mark-ink); border-radius:22px; padding:16px 18px; display:flex; flex-direction:column; gap:2px; box-shadow:0 10px 22px rgba(253,195,22,.28)}
@@ -210,7 +218,7 @@ textarea{min-height:96px; resize:vertical}
 
     <div class="card navy">
       <h2 id="corner-title">Our Memories</h2>
-      <p class="tag">A place to relive, reconnect &amp; celebrate.</p>
+      <p class="tag" id="corner-tag">A place to relive, reconnect &amp; celebrate.</p>
       <p class="muted" id="corner-text">One college, countless memories. From old photographs and unforgettable moments to reunions and birthdays, let's keep our friendships alive and our memories growing.</p>
     </div>
 
@@ -296,11 +304,21 @@ textarea{min-height:96px; resize:vertical}
         <p class="muted small">Photos are resized to fit 1080 px and about 300 KB before upload. They appear in the order of their numbers; new ones go at the end.</p>
       </div>
 
-      <div class="card" hidden>
-        <h2>Welcome card</h2>
+      <div class="card">
+        <h2>Our Memories card</h2>
         <div class="field"><label for="adm-title">Title</label><input id="adm-title" type="text"></div>
+        <div class="field"><label for="adm-tag">Tagline</label><input id="adm-tag" type="text"></div>
         <div class="field"><label for="adm-text">Text</label><textarea id="adm-text"></textarea></div>
         <div class="btn-row"><button class="btn primary" id="adm-site-save" type="button">Save card</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Meet-up timeline</h2>
+        <p class="muted" id="adm-tl-count">Loading</p>
+        <div class="btn-row"><button class="btn" id="adm-tl-add" type="button">Add meet-up</button></div>
+        <div id="adm-tl" class="adm-list"></div>
+        <p class="muted small">Newest at the top. Use the arrows to reorder, tap a photo to change it. Nothing is saved until you tap Save.</p>
+        <div class="btn-row"><button class="btn primary" id="adm-tl-save" type="button">Save timeline</button></div>
       </div>
 
       <div class="card">
@@ -397,21 +415,23 @@ textarea{min-height:96px; resize:vertical}
     .then(function(j){
       if(j && j.corner){
         if(j.corner.title) $('corner-title').textContent=j.corner.title;
+        if(j.corner.tagline) $('corner-tag').textContent=j.corner.tagline;
         if(j.corner.text) $('corner-text').textContent=j.corner.text;
       }
     }).catch(function(){});
 
+  function renderTl(a){
+    var ul=$('tl-list'); ul.textContent='';
+    a.forEach(function(t){
+      var li=document.createElement('li');
+      if(t.img){ var im=document.createElement('img'); im.src=t.img; im.alt=''; im.loading='lazy'; im.onerror=function(){im.remove();}; li.appendChild(im); }
+      var d=document.createElement('div'), b=document.createElement('b'), sp=document.createElement('span');
+      b.textContent=t.title; sp.textContent=t.when||''; d.appendChild(b); d.appendChild(sp); li.appendChild(d); ul.appendChild(li);
+    });
+    $('home-tl').hidden=!a.length;
+  }
   fetch('data/timeline.json',{cache:'no-cache'}).then(function(r){ return r.ok ? r.json() : Promise.reject(); })
-    .then(function(a){
-      var ul=$('tl-list'); ul.textContent='';
-      a.forEach(function(t){
-        var li=document.createElement('li');
-        if(t.img){ var im=document.createElement('img'); im.src=t.img; im.alt=''; im.loading='lazy'; im.onerror=function(){im.remove();}; li.appendChild(im); }
-        var d=document.createElement('div'), b=document.createElement('b'), sp=document.createElement('span');
-        b.textContent=t.title; sp.textContent=t.when||''; d.appendChild(b); d.appendChild(sp); li.appendChild(d); ul.appendChild(li);
-      });
-      if(!a.length) $('home-tl').hidden=true;
-    }).catch(function(){ $('home-tl').hidden=true; });
+    .then(renderTl).catch(function(){ $('home-tl').hidden=true; });
 
   /* ---------- carousel: photos come from the carousel/ folder ---------- */
   var track=$('track'), dots=$('dots');
@@ -469,7 +489,7 @@ textarea{min-height:96px; resize:vertical}
 
   /* ---------- admin: edits are saved to GitHub with a token kept only in this browser ---------- */
   var TOKEN_KEY='alphaAdminToken';
-  var adm={photos:[], bd:[], bdSha:'', siteSha:'', busy:false};
+  var adm={photos:[], bd:[], bdSha:'', siteSha:'', tl:[], tlSha:'', busy:false};
   function getToken(){ try{ return localStorage.getItem(TOKEN_KEY)||''; }catch(e){ return ''; } }
   function setToken(v){ try{ if(v) localStorage.setItem(TOKEN_KEY,v); else localStorage.removeItem(TOKEN_KEY); }catch(e){} }
   var toastT=0;
@@ -510,6 +530,9 @@ textarea{min-height:96px; resize:vertical}
     getFile('data/birthdays.json').then(function(j){
       adm.bdSha=j.sha; adm.bd=JSON.parse(fromB64(j.content)); renderBdEditor();
     }).catch(adminError);
+    getFile('data/timeline.json').then(function(j){
+      adm.tlSha=j.sha; adm.tl=JSON.parse(fromB64(j.content)); renderTlEditor();
+    }).catch(function(e){ if(e.status===404){ adm.tlSha=''; adm.tl=[]; renderTlEditor(); } else adminError(e); });
     getFile('data/site.json').then(function(j){
       adm.siteSha=j.sha; var s=JSON.parse(fromB64(j.content)); fillSite(s);
     }).catch(function(e){ if(e.status===404){ adm.siteSha=''; fillSite({}); } else adminError(e); });
@@ -517,6 +540,7 @@ textarea{min-height:96px; resize:vertical}
   function fillSite(s){
     var c=(s&&s.corner)||{};
     $('adm-title').value=c.title||$('corner-title').textContent;
+    $('adm-tag').value=c.tagline||$('corner-tag').textContent;
     $('adm-text').value=c.text||$('corner-text').textContent;
   }
 
@@ -600,13 +624,79 @@ textarea{min-height:96px; resize:vertical}
   /* welcome card */
   $('adm-site-save').addEventListener('click',function(){
     if(adm.busy) return;
-    var title=$('adm-title').value.trim(), text=$('adm-text').value.trim();
+    var title=$('adm-title').value.trim(), tagline=$('adm-tag').value.trim(), text=$('adm-text').value.trim();
     if(!title||!text){ toast('Add a title and some text first.',true); return; }
     setBusy(true);
-    var body=JSON.stringify({corner:{title:title,text:text}},null,2)+'\n';
-    putFile('data/site.json',toB64(body),'Admin: update welcome card',adm.siteSha||undefined)
+    var body=JSON.stringify({corner:{title:title,tagline:tagline,text:text}},null,2)+'\n';
+    putFile('data/site.json',toB64(body),'Admin: update Our Memories card',adm.siteSha||undefined)
       .then(function(r){ adm.siteSha=r.content.sha; toast('Saved. Live in about a minute.'); })
       .catch(adminError).then(function(){ setBusy(false); });
+  });
+
+  /* timeline */
+  function thumbFromFile(file){
+    return loadBitmap(file).then(function(bm){
+      var w=bm.width||bm.naturalWidth, h=bm.height||bm.naturalHeight, side=Math.min(w,h);
+      var sx=(w-side)/2, sy=Math.max(0,Math.min(h-side,(h-side)*0.4));
+      var c=document.createElement('canvas'); c.width=240; c.height=240;
+      var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,240,240); x.drawImage(bm,sx,sy,side,side,0,0,240,240);
+      return new Promise(function(res){ c.toBlob(res,'image/jpeg',.74); }).then(function(b){
+        if(!b) throw new Error('Could not process that photo.');
+        return blobToB64(b).then(function(b64){ return {b64:b64, url:'data:image/jpeg;base64,'+b64}; });
+      });
+    });
+  }
+  function renderTlEditor(){
+    var box=$('adm-tl'); box.textContent='';
+    adm.tl.forEach(function(t,i){
+      var row=el('div','adm-row tl-row');
+      var pick=el('label','tl-pick'); pick.setAttribute('aria-label','Change photo');
+      if(t._url||t.img){ var im=document.createElement('img'); im.alt=''; im.src=t._url||t.img; pick.appendChild(im); } else pick.appendChild(el('span','','+'));
+      var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.className='vh';
+      fi.addEventListener('change',function(){
+        var f=fi.files[0]; if(!f) return;
+        thumbFromFile(f).then(function(r){ t._b64=r.b64; t._url=r.url; renderTlEditor(); }).catch(adminError);
+      });
+      pick.appendChild(fi); row.appendChild(pick);
+      var tt=document.createElement('input'); tt.type='text'; tt.value=t.title||''; tt.placeholder='Name of the meet-up'; tt.setAttribute('aria-label','Title');
+      tt.addEventListener('input',function(){ t.title=tt.value; });
+      var ww=document.createElement('input'); ww.type='text'; ww.value=t.when||''; ww.placeholder='Month Year, e.g. Sep 2006'; ww.setAttribute('aria-label','When');
+      ww.addEventListener('input',function(){ t.when=ww.value; });
+      var col=el('div','tl-fields'); col.appendChild(tt); col.appendChild(ww); row.appendChild(col);
+      var ctl=el('div','tl-ctl');
+      function btn(txt,lab,fn,dis){ var b=el('button','x',txt); b.type='button'; b.setAttribute('aria-label',lab); b.disabled=!!dis; b.addEventListener('click',fn); ctl.appendChild(b); }
+      btn('↑','Move up',function(){ adm.tl.splice(i-1,0,adm.tl.splice(i,1)[0]); renderTlEditor(); },i===0);
+      btn('↓','Move down',function(){ adm.tl.splice(i+1,0,adm.tl.splice(i,1)[0]); renderTlEditor(); },i===adm.tl.length-1);
+      btn('×','Remove '+(t.title||'entry'),function(){ adm.tl.splice(i,1); renderTlEditor(); });
+      row.appendChild(ctl); box.appendChild(row);
+    });
+    $('adm-tl-count').textContent=adm.tl.length+' meet-ups';
+  }
+  $('adm-tl-add').addEventListener('click',function(){
+    adm.tl.unshift({title:'',when:'',img:''}); renderTlEditor();
+    var f=$('adm-tl').querySelector('input[type=text]'); if(f) f.focus();
+  });
+  function slug(t){ return (String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'meetup')+'-'+Date.now().toString(36); }
+  $('adm-tl-save').addEventListener('click',function(){
+    if(adm.busy) return;
+    for(var i=0;i<adm.tl.length;i++){ if(!String(adm.tl[i].title||'').trim()){ toast('One meet-up has no name. Fill it in or remove it.',true); return; } }
+    setBusy(true);
+    var chain=Promise.resolve();
+    adm.tl.forEach(function(t){
+      if(!t._b64) return;
+      chain=chain.then(function(){
+        var path='timeline/'+slug(t.title)+'.jpg';
+        return putFile(path,t._b64,'Admin: timeline photo').then(function(){ t.img=path; delete t._b64; delete t._url; });
+      });
+    });
+    chain.then(function(){
+      var out=adm.tl.map(function(t){ var o={title:String(t.title).trim(),when:String(t.when||'').trim()}; if(t.img) o.img=t.img; return o; });
+      var text=JSON.stringify(out,null,1)+'\n';
+      return putFile('data/timeline.json',toB64(text),'Admin: update meet-up timeline',adm.tlSha||undefined).then(function(r){
+        adm.tlSha=r.content.sha; adm.tl=out; renderTlEditor(); renderTl(out);
+        toast('Timeline saved. Live for everyone in about a minute.');
+      });
+    }).catch(adminError).then(function(){ setBusy(false); renderTlEditor(); });
   });
 
   /* birthdays */
