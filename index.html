@@ -90,6 +90,14 @@ p{margin:0}
 
 /* cards, banners */
 .card{background:var(--surface); border:1px solid var(--line); border-radius:22px; padding:18px; display:flex; flex-direction:column; gap:8px}
+.tl{list-style:none;margin:6px 0 0;padding:0 0 0 18px;position:relative}
+.tl:before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl li{position:relative;display:flex;gap:12px;align-items:center;padding:8px 0}
+.tl li:before{content:"";position:absolute;left:-18px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--yellow);border:2px solid var(--surface);box-shadow:0 0 0 2px var(--navy)}
+.tl li:first-child:before{background:var(--navy);box-shadow:0 0 0 2px var(--yellow)}
+.tl img{width:52px;height:52px;border-radius:14px;object-fit:cover;flex:none;background:var(--line)}
+.tl b{display:block;font-family:Outfit,Inter,sans-serif;font-size:15px}
+.tl span{font-size:13px;color:var(--muted)}
 .card.navy{background:var(--navy); border-color:transparent; color:#fff}
 .card.navy .muted{color:var(--hdr-sub)}
 .today{background:var(--mark); color:var(--mark-ink); border-radius:22px; padding:16px 18px; display:flex; flex-direction:column; gap:2px; box-shadow:0 10px 22px rgba(253,195,22,.28)}
@@ -199,6 +207,11 @@ textarea{min-height:96px; resize:vertical}
     <div class="card navy">
       <h2 id="corner-title">Our corner</h2>
       <p class="muted" id="corner-text">Old photos, the albums we keep adding to, and everyone's birthday in one place, so nobody gets missed.</p>
+    </div>
+
+    <div class="card" id="home-tl">
+      <h2>Our meet-ups</h2>
+      <ol class="tl" id="tl-list"></ol>
     </div>
 
     <div class="card" id="home-next">
@@ -372,6 +385,18 @@ textarea{min-height:96px; resize:vertical}
         if(j.corner.text) $('corner-text').textContent=j.corner.text;
       }
     }).catch(function(){});
+
+  fetch('data/timeline.json',{cache:'no-cache'}).then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+    .then(function(a){
+      var ul=$('tl-list'); ul.textContent='';
+      a.forEach(function(t){
+        var li=document.createElement('li');
+        if(t.img){ var im=document.createElement('img'); im.src=t.img; im.alt=''; im.loading='lazy'; im.onerror=function(){im.remove();}; li.appendChild(im); }
+        var d=document.createElement('div'), b=document.createElement('b'), sp=document.createElement('span');
+        b.textContent=t.title; sp.textContent=t.when||''; d.appendChild(b); d.appendChild(sp); li.appendChild(d); ul.appendChild(li);
+      });
+      if(!a.length) $('home-tl').hidden=true;
+    }).catch(function(){ $('home-tl').hidden=true; });
 
   /* ---------- carousel: photos come from the carousel/ folder ---------- */
   var track=$('track'), dots=$('dots');
