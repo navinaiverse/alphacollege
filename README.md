@@ -1,5 +1,12 @@
-# Alpha College Friends
+# Alpha College
 
-Mobile-first page for the Alpha College gang: a photo carousel, a OneDrive gallery link and everyone's birthdays.
+Mobile-first page for the Alpha College gang: photo carousel, OneDrive gallery link and birthdays.
 
-`index.html` is the whole app (photos and birthday data are embedded), so it can be hosted as a static page, for example with GitHub Pages.
+## Change the home-page photos
+
+Put the photos in the `carousel/` folder (GitHub: open the folder, Add file, Upload files, Commit).
+The page shows up to 8 images from that folder, in file-name order, so name them `1.jpg`, `2.jpg`, `3.jpg` and so on.
+To replace a photo, upload a new file with the same name. To remove one, delete it from the folder.
+Portrait photos around 720 x 900 px and under 1 MB work best; they are shown in a 4:5 frame.
+
+The Gallery tab's cover picture is `gallery/cover.jpg`.
