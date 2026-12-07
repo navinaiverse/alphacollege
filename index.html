@@ -286,19 +286,19 @@ details.month .list{padding-bottom:8px}
   /* carousel: photos come from the carousel/ folder of this repo */
   var track=document.getElementById('track'), dots=document.getElementById('dots');
   var cur=0, timer=null, reduce=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var DEFAULTS=['1.jpg','2.jpg','3.jpg','4.jpg','5.jpg'], shown='';
+  var DEFAULTS=['1.jpg','2.jpg','3.jpg','4.jpg','5.jpg'].map(function(n){ return {n:n, v:''}; }), shown='';
   function rebuildDots(){
     dots.textContent='';
     for(var i=0;i<track.children.length;i++){ dots.appendChild(el('span','dot'+(i===cur?' on':''))); }
   }
-  function build(names){
-    shown=names.join('|'); cur=0; track.textContent=''; track.scrollLeft=0;
-    names.forEach(function(n,i){
+  function build(items){
+    shown=items.map(function(x){ return x.n+x.v; }).join('|'); cur=0; track.textContent=''; track.scrollLeft=0;
+    items.forEach(function(it,i){
       var f=document.createElement('figure'); f.className='slide';
       var img=document.createElement('img'); img.alt='Alpha College photo '+(i+1);
       img.decoding='async'; if(i>0) img.loading='lazy';
       img.onerror=function(){ f.remove(); rebuildDots(); };
-      img.src='carousel/'+encodeURIComponent(n);
+      img.src='carousel/'+encodeURIComponent(it.n)+(it.v?'?v='+it.v:'');
       f.appendChild(img); track.appendChild(f);
     });
     rebuildDots();
@@ -307,10 +307,10 @@ details.month .list{padding-bottom:8px}
   fetch('https://api.github.com/repos/navinaiverse/alphacollege/contents/carousel?ref=main',{headers:{Accept:'application/vnd.github+json'}})
     .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
     .then(function(list){
-      var names=list.filter(function(f){ return f.type==='file' && /\.(jpe?g|png|webp)$/i.test(f.name); })
-        .map(function(f){ return f.name; })
-        .sort(function(a,b){ return a.localeCompare(b,undefined,{numeric:true}); }).slice(0,8);
-      if(names.length && names.join('|')!==shown) build(names);
+      var items=list.filter(function(f){ return f.type==='file' && /\.(jpe?g|png|webp)$/i.test(f.name); })
+        .map(function(f){ return {n:f.name, v:(f.sha||'').slice(0,7)}; })
+        .sort(function(a,b){ return a.n.localeCompare(b.n,undefined,{numeric:true}); }).slice(0,8);
+      if(items.length && items.map(function(x){ return x.n+x.v; }).join('|')!==shown) build(items);
     }).catch(function(){});
 
   function go(i){
