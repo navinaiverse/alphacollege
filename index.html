@@ -101,6 +101,7 @@ p{margin:0}
 .seg{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:999px}
 .seg button{flex:1;border:0;background:transparent;color:var(--muted);font:600 14px Inter,sans-serif;padding:10px 8px;border-radius:999px;cursor:pointer}
 .seg button.on{background:var(--navy);color:#fff}
+.card .tag{margin:0;font-weight:600;color:var(--yellow);font-size:15px}
 .card.navy{background:var(--navy); border-color:transparent; color:#fff}
 .card.navy .muted{color:var(--hdr-sub)}
 .today{background:var(--mark); color:var(--mark-ink); border-radius:22px; padding:16px 18px; display:flex; flex-direction:column; gap:2px; box-shadow:0 10px 22px rgba(253,195,22,.28)}
@@ -207,9 +208,10 @@ textarea{min-height:96px; resize:vertical}
 
     <div id="home-today"></div>
 
-    <div class="card navy" hidden>
-      <h2 id="corner-title">Our corner</h2>
-      <p class="muted" id="corner-text">Old photos, the albums we keep adding to, and everyone's birthday in one place, so nobody gets missed.</p>
+    <div class="card navy">
+      <h2 id="corner-title">Our Memories</h2>
+      <p class="tag">A place to relive, reconnect &amp; celebrate.</p>
+      <p class="muted" id="corner-text">One college, countless memories. From old photographs and unforgettable moments to reunions and birthdays, let's keep our friendships alive and our memories growing.</p>
     </div>
 
     <div class="card" id="home-next">
