@@ -90,14 +90,17 @@ p{margin:0}
 
 /* cards, banners */
 .card{background:var(--surface); border:1px solid var(--line); border-radius:22px; padding:18px; display:flex; flex-direction:column; gap:8px}
-.tl{list-style:none;margin:6px 0 0;padding:0 0 0 18px;position:relative}
-.tl:before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:var(--line)}
-.tl li{position:relative;display:flex;gap:12px;align-items:center;padding:8px 0}
-.tl li:before{content:"";position:absolute;left:-18px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--yellow);border:2px solid var(--surface);box-shadow:0 0 0 2px var(--navy)}
+.tl{list-style:none;margin:6px 0 0;padding:0 0 0 30px;position:relative}
+.tl:before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl li{position:relative;display:flex;gap:14px;align-items:center;padding:8px 0}
+.tl li:before{content:"";position:absolute;left:-30px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--yellow);border:2px solid var(--surface);box-shadow:0 0 0 2px var(--navy)}
 .tl li:first-child:before{background:var(--navy);box-shadow:0 0 0 2px var(--yellow)}
 .tl img{width:52px;height:52px;border-radius:14px;object-fit:cover;flex:none;background:var(--line)}
 .tl b{display:block;font-family:Outfit,Inter,sans-serif;font-size:15px}
 .tl span{font-size:13px;color:var(--muted)}
+.seg{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:999px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:600 14px Inter,sans-serif;padding:10px 8px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff}
 .card.navy{background:var(--navy); border-color:transparent; color:#fff}
 .card.navy .muted{color:var(--hdr-sub)}
 .today{background:var(--mark); color:var(--mark-ink); border-radius:22px; padding:16px 18px; display:flex; flex-direction:column; gap:2px; box-shadow:0 10px 22px rgba(253,195,22,.28)}
@@ -241,8 +244,17 @@ textarea{min-height:96px; resize:vertical}
   </section>
 
   <!-- BIRTHDAYS -->
-  <section id="view-birthdays" class="view" hidden>
-    <h1>Who is next</h1>
+  <section id="view-events" class="view" hidden>
+    <h1>Events</h1>
+    <div class="seg" role="tablist">
+      <button type="button" class="on" data-ev="bd" role="tab">Birthdays</button>
+      <button type="button" data-ev="an" role="tab">Anniversaries</button>
+    </div>
+    <div class="card" id="ev-an" hidden>
+      <h2>Coming soon</h2>
+      <p class="muted">Anniversaries will show up here.</p>
+    </div>
+    <div id="ev-bd" class="evpane">
     <div id="bd-today"></div>
     <div class="card">
       <h2>Next 30 days</h2>
@@ -250,6 +262,7 @@ textarea{min-height:96px; resize:vertical}
     </div>
     <h2>By month</h2>
     <div class="months" id="months"></div>
+    </div>
   </section>
 
   <!-- ADMIN (reached by tapping the logo five times, or #admin) -->
@@ -305,7 +318,7 @@ textarea{min-height:96px; resize:vertical}
 
 <nav class="dock" aria-label="Sections">
   <div class="dock-in">
-    <a class="side" href="#birthdays" data-tab="birthdays"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>Birthdays</a>
+    <a class="side" href="#events" data-tab="events"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>Events</a>
     <a class="home" href="#home" data-tab="home" aria-label="Home"><span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span><span class="lbl">Home</span></a>
     <a class="side" href="#gallery" data-tab="gallery"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></span>Gallery</a>
   </div>
@@ -662,9 +675,15 @@ textarea{min-height:96px; resize:vertical}
   });
 
   /* views */
-  var names=['home','gallery','birthdays','admin'];
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.seg button').forEach(function(x){ x.classList.toggle('on',x===b); });
+      var an=b.getAttribute('data-ev')==='an'; $('ev-an').hidden=!an; $('ev-bd').hidden=an;
+    });
+  });
+  var names=['home','gallery','events','admin'];
   function show(){
-    var h=(location.hash||'#home').slice(1); if(names.indexOf(h)<0) h='home';
+    var h=(location.hash||'#home').slice(1); if(h==='birthdays') h='events'; if(names.indexOf(h)<0) h='home';
     names.forEach(function(n){
       $('view-'+n).hidden = n!==h;
       var t=document.querySelector('[data-tab="'+n+'"]');
