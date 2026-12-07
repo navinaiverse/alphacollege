@@ -150,12 +150,35 @@ details.month .list{padding-bottom:8px}
 .home .lbl{font:700 .6875rem var(--f-body); color:var(--muted)}
 .home[aria-current="page"] .lbl{color:var(--accent)}
 @media (prefers-reduced-motion: reduce){ .dot,details.month > summary::after,.side .ico,.home .circle{transition:none} }
+
+/* admin */
+.vh{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none}
+.small{font-size:.8125rem}
+.field{display:flex; flex-direction:column; gap:6px; min-width:0}
+.field label{font-weight:600; font-size:.875rem}
+input[type=text],input[type=password],textarea,select{font:500 1rem var(--f-body); color:var(--ink); background:var(--bg); border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; min-width:0; width:100%}
+textarea{min-height:96px; resize:vertical}
+.adm-photos{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.ph{position:relative; border-radius:14px; overflow:hidden; background:var(--navy); aspect-ratio:16/10}
+.ph img{width:100%; height:100%; object-fit:cover; display:block}
+.ph .nm{position:absolute; left:8px; bottom:6px; color:#fff; font:700 .75rem var(--f-body); text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.ph .del{position:absolute; right:6px; top:6px; border:0; border-radius:10px; padding:7px 10px; font:700 .75rem var(--f-body); background:rgba(10,18,32,.72); color:#fff; cursor:pointer}
+.ph .del.arm{background:#D93A5B}
+.adm-list{display:flex; flex-direction:column; gap:8px}
+.adm-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px; gap:8px; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--line)}
+.adm-row input{grid-column:1 / -1}
+.adm-row select{padding:10px 6px}
+.adm-row .x{height:42px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface); color:var(--muted); font:700 1.2rem var(--f-body); cursor:pointer}
+#view-admin.busy .btn,#view-admin.busy .del{opacity:.5; pointer-events:none}
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(122px + env(safe-area-inset-bottom,0px)); width:max-content; max-width:min(520px, calc(100% - 32px)); z-index:60; background:var(--navy); color:#fff; padding:12px 16px; border-radius:14px; font:600 .9rem var(--f-body); box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:opacity .2s}
+.toast.show{opacity:1}
+.toast.bad{background:#B3263F}
 </style>
 </head>
 <body>
 <header class="appbar">
   <div class="appbar-in">
-    <span class="logo" aria-hidden="true">A</span>
+    <span class="logo" id="logo" aria-hidden="true">A</span>
     <span class="brand">Alpha College</span>
     <span class="today-date" id="today-date"></span>
   </div>
@@ -174,8 +197,8 @@ details.month .list{padding-bottom:8px}
     <div id="home-today"></div>
 
     <div class="card navy">
-      <h2>Our corner</h2>
-      <p class="muted">Old photos, the albums we keep adding to, and everyone's birthday in one place, so nobody gets missed.</p>
+      <h2 id="corner-title">Our corner</h2>
+      <p class="muted" id="corner-text">Old photos, the albums we keep adding to, and everyone's birthday in one place, so nobody gets missed.</p>
     </div>
 
     <div class="card" id="home-next">
@@ -215,6 +238,56 @@ details.month .list{padding-bottom:8px}
     <h2>By month</h2>
     <div class="months" id="months"></div>
   </section>
+
+  <!-- ADMIN (reached by tapping the logo five times, or #admin) -->
+  <section id="view-admin" class="view" hidden>
+    <div>
+      <h1>Admin</h1>
+      <p class="muted" style="margin-top:6px">Changes are saved to GitHub and go live for everyone in about a minute.</p>
+    </div>
+
+    <div class="card" id="adm-login">
+      <h2>Connect GitHub</h2>
+      <p class="muted">Paste a fine-grained access token for this repository only, with Contents set to Read and write. It stays in this browser and is never sent anywhere except GitHub.</p>
+      <div class="field">
+        <label for="adm-token">Access token</label>
+        <input id="adm-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_...">
+      </div>
+      <div class="btn-row"><button class="btn primary" id="adm-connect" type="button">Connect</button></div>
+    </div>
+
+    <div id="adm-main" hidden style="display:contents">
+      <div class="card">
+        <h2>Home photos</h2>
+        <p class="muted" id="adm-count">Loading photos</p>
+        <div class="adm-photos" id="adm-photos"></div>
+        <div class="btn-row" style="margin-top:6px">
+          <label class="btn primary" for="adm-file">Add photos</label>
+          <input id="adm-file" class="vh" type="file" accept="image/*" multiple>
+        </div>
+        <p class="muted small">Photos are resized to fit 1080 px and about 300 KB before upload. They appear in the order of their numbers; new ones go at the end.</p>
+      </div>
+
+      <div class="card">
+        <h2>Welcome card</h2>
+        <div class="field"><label for="adm-title">Title</label><input id="adm-title" type="text"></div>
+        <div class="field"><label for="adm-text">Text</label><textarea id="adm-text"></textarea></div>
+        <div class="btn-row"><button class="btn primary" id="adm-site-save" type="button">Save card</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Birthdays</h2>
+        <p class="muted" id="adm-bd-count">Loading</p>
+        <div class="btn-row"><button class="btn" id="adm-add" type="button">Add person</button></div>
+        <div class="field"><label for="adm-q">Search</label><input id="adm-q" type="text" placeholder="Type a name"></div>
+        <div id="adm-bd" class="adm-list"></div>
+        <p class="muted small">Nothing is saved until you tap Save. Birthday reminders in your phone calendar are not changed from here.</p>
+        <div class="btn-row"><button class="btn primary" id="adm-bd-save" type="button">Save birthdays</button></div>
+      </div>
+
+      <div class="btn-row"><button class="btn" id="adm-logout" type="button">Remove token from this phone</button></div>
+    </div>
+  </section>
 </main>
 
 <nav class="dock" aria-label="Sections">
@@ -224,72 +297,84 @@ details.month .list{padding-bottom:8px}
     <a class="side" href="#gallery" data-tab="gallery"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></span>Gallery</a>
   </div>
 </nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="application/json" id="bdays">[["Senthil Kumar", 14, 7], ["Theodore Paul", 10, 12], ["Chess Karthick", 26, 8], ["Sridharan", 18, 12], ["Srinivasan", 7, 6], ["Senthil K", 6, 10], ["Sundar", 18, 7], ["Hostel Karthick", 27, 1], ["Rajesh", 1, 5], ["Pulsar Karthik", 3, 6], ["Sakthivel", 31, 1], ["Damu", 14, 2], ["Raja", 12, 12], ["Shyam", 16, 1], ["Karthikeyan (MGR)", 18, 11], ["Fernandez", 24, 11], ["Raghuram", 27, 5], ["Sudhakar", 25, 11], ["Bala", 29, 3], ["Navin", 4, 12], ["Rajkumar", 28, 10], ["Sarath", 21, 3], ["Om Prakash", 4, 3], ["Saravanan", 28, 7], ["Sivakumar", 30, 1], ["Anand", 17, 5], ["Kumaran", 14, 12], ["Manoj", 8, 8], ["Muthu", 13, 10], ["Suresh", 10, 7], ["Gopi", 16, 11], ["Nisha", 7, 11], ["Viji", 27, 10], ["Lakshmi Priya", 9, 7], ["Swathi", 4, 3], ["Jayashree", 23, 7], ["Ranjhani", 25, 6], ["Bhuvana", 9, 12], ["Bindhu", 13, 6], ["Kamakshi", 23, 3], ["Sangeetha", 6, 11], ["Nandhini", 3, 10], ["Teena", 12, 1], ["Suganya", 20, 6], ["Bhavani M", 19, 10], ["Bhavani E", 29, 12], ["Kumudhini", 12, 6], ["Shanthi", 9, 9], ["Megala", 8, 12], ["Sudha", 22, 11], ["Sharath Gopalan", 17, 12]]</script>
 <script>
 (function(){
+  var REPO='navinaiverse/alphacollege', BRANCH='main', API='https://api.github.com/repos/'+REPO;
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   var SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var DIM=[31,29,31,30,31,30,31,31,30,31,30,31];
   var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  var data=[]; try{ data=JSON.parse(document.getElementById('bdays').textContent); }catch(e){}
   var now=new Date(), td=now.getDate(), tm=now.getMonth()+1;
   var base=new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  document.getElementById('today-date').textContent=DAYS[now.getDay()]+', '+td+' '+SHORT[tm-1];
+  function $(id){ return document.getElementById(id); }
+  function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+  $('today-date').textContent=DAYS[now.getDay()]+', '+td+' '+SHORT[tm-1];
 
   function daysUntil(d,m){
     var t=new Date(now.getFullYear(), m-1, d);
     if(t<base) t=new Date(now.getFullYear()+1, m-1, d);
     return Math.round((t-base)/86400000);
   }
-  function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
   function whenText(n){ return n===0?'Today':(n===1?'Tomorrow':'In '+n+' days'); }
 
-  var people=data.map(function(r){ return {name:r[0], d:r[1], m:r[2], n:daysUntil(r[1],r[2])}; });
-  var todays=people.filter(function(p){ return p.d===td && p.m===tm; });
-  var upcoming=people.slice().sort(function(a,b){ return a.n-b.n || a.name.localeCompare(b.name); });
-
-  function renderToday(box){
-    box.textContent='';
-    if(!todays.length) return;
-    var w=el('div','today');
-    w.appendChild(el('span','label','Birthday today'));
-    w.appendChild(el('span','who', todays.map(function(p){return p.name;}).join(', ')));
-    w.appendChild(el('span','', 'Send a wish.'));
-    box.appendChild(w);
+  /* ---------- birthdays (data/birthdays.json, with an embedded copy as fallback) ---------- */
+  var embedded=[]; try{ embedded=JSON.parse($('bdays').textContent); }catch(e){}
+  function renderAll(list){
+    var people=list.map(function(r){ return {name:String(r[0]), d:r[1], m:r[2], n:daysUntil(r[1],r[2])}; });
+    var todays=people.filter(function(p){ return p.d===td && p.m===tm; });
+    var upcoming=people.slice().sort(function(a,b){ return a.n-b.n || a.name.localeCompare(b.name); });
+    function renderToday(box){
+      box.textContent='';
+      if(!todays.length) return;
+      var w=el('div','today');
+      w.appendChild(el('span','label','Birthday today'));
+      w.appendChild(el('span','who', todays.map(function(p){return p.name;}).join(', ')));
+      w.appendChild(el('span','', 'Send a wish.'));
+      box.appendChild(w);
+    }
+    function personRow(p, showWhen, idx){
+      var li=el('li','row'+(p.n===0?' is-today':''));
+      li.appendChild(el('span','daybox c'+(showWhen ? (idx||0)%6 : (p.m-1)%6),String(p.d)));
+      li.appendChild(el('span','name',p.name));
+      if(showWhen){ li.appendChild(el('span','when', p.n===0?'Today':SHORT[p.m-1]+' · '+whenText(p.n).toLowerCase())); }
+      return li;
+    }
+    renderToday($('home-today')); renderToday($('bd-today'));
+    var hn=$('home-next-list'); hn.textContent='';
+    upcoming.slice(0,4).forEach(function(p,i){ hn.appendChild(personRow(p,true,i)); });
+    $('home-next').hidden=!upcoming.length;
+    var bn=$('bd-next-list'); bn.textContent='';
+    var soon=upcoming.filter(function(p){ return p.n<=30; });
+    soon.forEach(function(p,i){ bn.appendChild(personRow(p,true,i)); });
+    if(!soon.length){ var li=el('li','row'); li.appendChild(el('span','muted','No birthdays in the next 30 days.')); bn.appendChild(li); }
+    var months=$('months'); months.textContent='';
+    for(var m=1;m<=12;m++){
+      var list2=people.filter(function(p){return p.m===m;}).sort(function(a,b){return a.d-b.d || a.name.localeCompare(b.name);});
+      var det=el('details','month'+(m===tm?' now':'')); if(m===tm) det.open=true;
+      var sum=el('summary'); sum.appendChild(el('span','mtile c'+((m-1)%6),SHORT[m-1].toUpperCase())); sum.appendChild(el('span','',MONTHS[m-1])); sum.appendChild(el('span','count', list2.length+(list2.length===1?' birthday':' birthdays')));
+      det.appendChild(sum);
+      var ul=el('ul','list');
+      if(!list2.length){ var e=el('li','row'); e.appendChild(el('span','muted','None on the list.')); ul.appendChild(e); }
+      list2.forEach(function(p){ ul.appendChild(personRow(p,false)); });
+      det.appendChild(ul); months.appendChild(det);
+    }
   }
-  function personRow(p, showWhen, idx){
-    var li=el('li','row'+(p.n===0?' is-today':''));
-    li.appendChild(el('span','daybox c'+(showWhen ? (idx||0)%6 : (p.m-1)%6),String(p.d)));
-    li.appendChild(el('span','name',p.name));
-    if(showWhen){ li.appendChild(el('span','when', p.n===0?'Today':SHORT[p.m-1]+' · '+whenText(p.n).toLowerCase())); }
-    return li;
-  }
-  renderToday(document.getElementById('home-today'));
-  renderToday(document.getElementById('bd-today'));
+  renderAll(embedded);
+  fetch('data/birthdays.json',{cache:'no-cache'}).then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+    .then(function(j){ if(Array.isArray(j)) renderAll(j); }).catch(function(){});
+  fetch('data/site.json',{cache:'no-cache'}).then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+    .then(function(j){
+      if(j && j.corner){
+        if(j.corner.title) $('corner-title').textContent=j.corner.title;
+        if(j.corner.text) $('corner-text').textContent=j.corner.text;
+      }
+    }).catch(function(){});
 
-  var hn=document.getElementById('home-next-list');
-  upcoming.slice(0,4).forEach(function(p,i){ hn.appendChild(personRow(p,true,i)); });
-  if(!upcoming.length) document.getElementById('home-next').hidden=true;
-
-  var bn=document.getElementById('bd-next-list');
-  var soon=upcoming.filter(function(p){ return p.n<=30; });
-  soon.forEach(function(p,i){ bn.appendChild(personRow(p,true,i)); });
-  if(!soon.length){ var li=el('li','row'); li.appendChild(el('span','muted','No birthdays in the next 30 days.')); bn.appendChild(li); }
-
-  var months=document.getElementById('months');
-  for(var m=1;m<=12;m++){
-    var list=people.filter(function(p){return p.m===m;}).sort(function(a,b){return a.d-b.d || a.name.localeCompare(b.name);});
-    var det=el('details','month'+(m===tm?' now':'')); if(m===tm) det.open=true;
-    var sum=el('summary'); sum.appendChild(el('span','mtile c'+((m-1)%6),SHORT[m-1].toUpperCase())); sum.appendChild(el('span','',MONTHS[m-1])); sum.appendChild(el('span','count', list.length+(list.length===1?' birthday':' birthdays')));
-    det.appendChild(sum);
-    var ul=el('ul','list');
-    if(!list.length){ var e=el('li','row'); e.appendChild(el('span','muted','None on the list.')); ul.appendChild(e); }
-    list.forEach(function(p){ ul.appendChild(personRow(p,false)); });
-    det.appendChild(ul); months.appendChild(det);
-  }
-
-  /* carousel: photos come from the carousel/ folder of this repo */
-  var track=document.getElementById('track'), dots=document.getElementById('dots');
+  /* ---------- carousel: photos come from the carousel/ folder ---------- */
+  var track=$('track'), dots=$('dots');
   var cur=0, timer=null, reduce=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var DEFAULTS=['1.jpg','2.jpg','3.jpg','4.jpg','5.jpg'].map(function(n){ return {n:n, v:''}; }), shown='';
   function rebuildDots(){
@@ -310,7 +395,7 @@ details.month .list{padding-bottom:8px}
     rebuildDots();
   }
   build(DEFAULTS);
-  fetch('https://api.github.com/repos/navinaiverse/alphacollege/contents/carousel?ref=main',{headers:{Accept:'application/vnd.github+json'}})
+  fetch(API+'/contents/carousel?ref='+BRANCH,{headers:{Accept:'application/vnd.github+json'}})
     .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
     .then(function(list){
       var items=list.filter(function(f){ return f.type==='file' && /\.(jpe?g|png|webp)$/i.test(f.name); })
@@ -333,8 +418,8 @@ details.month .list{padding-bottom:8px}
     });
   },{passive:true});
   function stop(){ if(timer){ clearInterval(timer); timer=null; } }
-  document.getElementById('prev').addEventListener('click',function(){ stop(); go(cur-1); });
-  document.getElementById('next').addEventListener('click',function(){ stop(); go(cur+1); });
+  $('prev').addEventListener('click',function(){ stop(); go(cur-1); });
+  $('next').addEventListener('click',function(){ stop(); go(cur+1); });
   track.addEventListener('keydown',function(e){
     if(e.key==='ArrowLeft'){ e.preventDefault(); stop(); go(cur-1); }
     if(e.key==='ArrowRight'){ e.preventDefault(); stop(); go(cur+1); }
@@ -342,17 +427,227 @@ details.month .list{padding-bottom:8px}
   track.addEventListener('pointerdown',stop);
   if(!reduce) timer=setInterval(function(){ if(track.clientWidth>0) go(cur+1); },5000);
 
+  /* ---------- admin: edits are saved to GitHub with a token kept only in this browser ---------- */
+  var TOKEN_KEY='alphaAdminToken';
+  var adm={photos:[], bd:[], bdSha:'', siteSha:'', busy:false};
+  function getToken(){ try{ return localStorage.getItem(TOKEN_KEY)||''; }catch(e){ return ''; } }
+  function setToken(v){ try{ if(v) localStorage.setItem(TOKEN_KEY,v); else localStorage.removeItem(TOKEN_KEY); }catch(e){} }
+  var toastT=0;
+  function toast(msg,bad){ var t=$('toast'); t.textContent=msg; t.className='toast show'+(bad?' bad':''); clearTimeout(toastT); toastT=setTimeout(function(){ t.className='toast'; }, bad?7000:3500); }
+  function gh(path,opts){
+    opts=opts||{};
+    var h={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+    var tk=getToken(); if(tk) h.Authorization='Bearer '+tk;
+    if(opts.body) h['Content-Type']='application/json';
+    return fetch(API+path,{method:opts.method||'GET',headers:h,body:opts.body?JSON.stringify(opts.body):undefined,cache:'no-store'})
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(j){
+          if(!r.ok){ var e=new Error(j.message||('HTTP '+r.status)); e.status=r.status; throw e; }
+          return j;
+        });
+      });
+  }
+  function toB64(str){ var bytes=new TextEncoder().encode(str), bin=''; for(var i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]); return btoa(bin); }
+  function fromB64(b64){ var bin=atob(String(b64).replace(/\s/g,'')), bytes=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
+  function blobToB64(blob){ return new Promise(function(res,rej){ var fr=new FileReader(); fr.onload=function(){ res(String(fr.result).split(',')[1]); }; fr.onerror=function(){ rej(new Error('Could not read that photo')); }; fr.readAsDataURL(blob); }); }
+  function getFile(path){ return gh('/contents/'+path+'?ref='+BRANCH); }
+  function putFile(path,b64,msg,sha){ var body={message:msg, content:b64, branch:BRANCH}; if(sha) body.sha=sha; return gh('/contents/'+path,{method:'PUT',body:body}); }
+  function adminError(e){
+    if(e && e.status===401){ setToken(''); adminInit(); toast('GitHub did not accept the token. Paste a new one.',true); }
+    else if(e && e.status===403){ toast('GitHub refused this change. The token needs Contents: Read and write on this repo.',true); }
+    else if(e && e.status===409){ toast('The file changed on GitHub in the meantime. Reload this page and try again.',true); }
+    else toast((e && e.message) ? e.message : 'Something went wrong. Try again.',true);
+  }
+  function setBusy(b){ adm.busy=b; $('view-admin').classList.toggle('busy',b); }
+
+  function adminInit(){
+    var tk=getToken();
+    $('adm-login').hidden=!!tk; $('adm-main').hidden=!tk;
+    if(tk) loadAdmin();
+  }
+  function loadAdmin(){
+    loadPhotos();
+    getFile('data/birthdays.json').then(function(j){
+      adm.bdSha=j.sha; adm.bd=JSON.parse(fromB64(j.content)); renderBdEditor();
+    }).catch(adminError);
+    getFile('data/site.json').then(function(j){
+      adm.siteSha=j.sha; var s=JSON.parse(fromB64(j.content)); fillSite(s);
+    }).catch(function(e){ if(e.status===404){ adm.siteSha=''; fillSite({}); } else adminError(e); });
+  }
+  function fillSite(s){
+    var c=(s&&s.corner)||{};
+    $('adm-title').value=c.title||$('corner-title').textContent;
+    $('adm-text').value=c.text||$('corner-text').textContent;
+  }
+
+  /* photos */
+  function loadPhotos(){
+    return gh('/contents/carousel?ref='+BRANCH).then(function(list){
+      adm.photos=list.filter(function(f){ return f.type==='file' && /\.(jpe?g|png|webp)$/i.test(f.name); })
+        .sort(function(a,b){ return a.name.localeCompare(b.name,undefined,{numeric:true}); });
+      renderPhotos();
+    }).catch(adminError);
+  }
+  function renderPhotos(){
+    var box=$('adm-photos'); box.textContent='';
+    adm.photos.forEach(function(f){
+      var d=el('div','ph');
+      var im=document.createElement('img'); im.alt=f.name; im.loading='lazy'; im.src=f.download_url||('carousel/'+encodeURIComponent(f.name)); d.appendChild(im);
+      d.appendChild(el('span','nm',f.name));
+      var del=el('button','del','Delete'); del.type='button';
+      var armed=0;
+      del.addEventListener('click',function(){
+        if(adm.busy) return;
+        if(!armed){ armed=1; del.textContent='Tap again'; del.classList.add('arm'); setTimeout(function(){ armed=0; del.textContent='Delete'; del.classList.remove('arm'); },3000); return; }
+        setBusy(true);
+        gh('/contents/carousel/'+encodeURIComponent(f.name),{method:'DELETE',body:{message:'Admin: remove carousel photo '+f.name, sha:f.sha, branch:BRANCH}})
+          .then(function(){ toast('Deleted '+f.name+'. Live in about a minute.'); })
+          .catch(adminError).then(function(){ setBusy(false); loadPhotos(); });
+      });
+      d.appendChild(del); box.appendChild(d);
+    });
+    if(!adm.photos.length) box.appendChild(el('p','muted','No photos yet.'));
+    $('adm-count').textContent=adm.photos.length+' of 8 photos';
+  }
+  function imgFromFile(file){ return new Promise(function(res,rej){ var u=URL.createObjectURL(file), im=new Image(); im.onload=function(){ URL.revokeObjectURL(u); res(im); }; im.onerror=function(){ URL.revokeObjectURL(u); rej(new Error('Could not open that photo. Try a JPG or PNG.')); }; im.src=u; }); }
+  function loadBitmap(file){
+    if(window.createImageBitmap) return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){ return imgFromFile(file); });
+    return imgFromFile(file);
+  }
+  function compress(file){
+    return loadBitmap(file).then(function(bm){
+      var w=bm.width||bm.naturalWidth, h=bm.height||bm.naturalHeight, s=Math.min(1,1080/w,1350/h);
+      var cw=Math.max(1,Math.round(w*s)), ch=Math.max(1,Math.round(h*s));
+      var c=document.createElement('canvas'); c.width=cw; c.height=ch;
+      var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,cw,ch); x.drawImage(bm,0,0,cw,ch);
+      var qs=[.82,.76,.7,.64,.58];
+      function tryQ(i){
+        return new Promise(function(res){ c.toBlob(res,'image/jpeg',qs[i]); }).then(function(b){
+          if(!b) throw new Error('Could not process that photo.');
+          return (b.size<=300000 || i===qs.length-1) ? b : tryQ(i+1);
+        });
+      }
+      return tryQ(0);
+    });
+  }
+  function nextName(){
+    var used={}, max=0;
+    adm.photos.forEach(function(p){ used[p.name.toLowerCase()]=1; var m=/^(\d+)\./.exec(p.name); if(m) max=Math.max(max,+m[1]); });
+    var n=max+1; while(used[n+'.jpg']) n++;
+    return n+'.jpg';
+  }
+  function uploadOne(file){
+    return compress(file).then(function(blob){
+      return blobToB64(blob).then(function(b64){
+        var name=nextName();
+        return putFile('carousel/'+name,b64,'Admin: add carousel photo '+name).then(function(r){
+          adm.photos.push({name:name, sha:r.content&&r.content.sha, download_url:''});
+        });
+      });
+    });
+  }
+  $('adm-file').addEventListener('change',function(){
+    var files=[].slice.call(this.files); this.value='';
+    if(!files.length || adm.busy) return;
+    if(adm.photos.length+files.length>8){ toast('The home page shows up to 8 photos. Delete one first.',true); return; }
+    setBusy(true);
+    var chain=Promise.resolve();
+    files.forEach(function(f){ chain=chain.then(function(){ return uploadOne(f); }); });
+    chain.then(function(){ toast(files.length+(files.length===1?' photo':' photos')+' saved. Live in about a minute.'); })
+      .catch(adminError).then(function(){ setBusy(false); loadPhotos(); });
+  });
+
+  /* welcome card */
+  $('adm-site-save').addEventListener('click',function(){
+    if(adm.busy) return;
+    var title=$('adm-title').value.trim(), text=$('adm-text').value.trim();
+    if(!title||!text){ toast('Add a title and some text first.',true); return; }
+    setBusy(true);
+    var body=JSON.stringify({corner:{title:title,text:text}},null,2)+'\n';
+    putFile('data/site.json',toB64(body),'Admin: update welcome card',adm.siteSha||undefined)
+      .then(function(r){ adm.siteSha=r.content.sha; toast('Saved. Live in about a minute.'); })
+      .catch(adminError).then(function(){ setBusy(false); });
+  });
+
+  /* birthdays */
+  function sel(opts,val,label,onchange){
+    var s=document.createElement('select'); s.setAttribute('aria-label',label);
+    opts.forEach(function(o){ var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; if(o[0]==val) op.selected=true; s.appendChild(op); });
+    s.addEventListener('change',function(){ onchange(+s.value); });
+    return s;
+  }
+  var dayOpts=[]; for(var di=1;di<=31;di++) dayOpts.push([di,String(di)]);
+  var monOpts=SHORT.map(function(s,i){ return [i+1,s]; });
+  function renderBdEditor(){
+    var box=$('adm-bd'); box.textContent='';
+    var q=($('adm-q').value||'').trim().toLowerCase(), shownCount=0;
+    adm.bd.forEach(function(r,i){
+      if(q && String(r[0]).toLowerCase().indexOf(q)<0) return;
+      shownCount++;
+      var row=el('div','adm-row');
+      var nm=document.createElement('input'); nm.type='text'; nm.value=r[0]; nm.placeholder='Name'; nm.setAttribute('aria-label','Name');
+      nm.addEventListener('input',function(){ r[0]=nm.value; });
+      row.appendChild(nm);
+      row.appendChild(sel(dayOpts,r[1],'Day',function(v){ r[1]=v; }));
+      row.appendChild(sel(monOpts,r[2],'Month',function(v){ r[2]=v; }));
+      var x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Remove '+r[0]);
+      x.addEventListener('click',function(){ adm.bd.splice(i,1); renderBdEditor(); });
+      row.appendChild(x); box.appendChild(row);
+    });
+    $('adm-bd-count').textContent=adm.bd.length+' people'+(q?' · showing '+shownCount:'');
+  }
+  $('adm-q').addEventListener('input',renderBdEditor);
+  $('adm-add').addEventListener('click',function(){
+    $('adm-q').value=''; adm.bd.unshift(['',1,1]); renderBdEditor();
+    var first=$('adm-bd').querySelector('input'); if(first) first.focus();
+  });
+  $('adm-bd-save').addEventListener('click',function(){
+    if(adm.busy) return;
+    var out=[];
+    for(var i=0;i<adm.bd.length;i++){
+      var r=adm.bd[i], name=String(r[0]).trim();
+      if(!name){ toast('One row has no name. Fill it in or remove it.',true); return; }
+      if(r[1]>DIM[r[2]-1]){ toast(name+': '+SHORT[r[2]-1]+' does not have '+r[1]+' days.',true); return; }
+      out.push([name,+r[1],+r[2]]);
+    }
+    out.sort(function(a,b){ return a[2]-b[2] || a[1]-b[1] || a[0].localeCompare(b[0]); });
+    var text='[\n'+out.map(function(r){ return JSON.stringify(r); }).join(',\n')+'\n]\n';
+    setBusy(true);
+    putFile('data/birthdays.json',toB64(text),'Admin: update birthdays',adm.bdSha||undefined)
+      .then(function(r){ adm.bdSha=r.content.sha; adm.bd=out; renderBdEditor(); renderAll(out); toast('Birthdays saved. Live for everyone in about a minute.'); })
+      .catch(adminError).then(function(){ setBusy(false); });
+  });
+
+  /* sign in / out */
+  $('adm-connect').addEventListener('click',function(){
+    var v=$('adm-token').value.trim(); if(!v) return;
+    setToken(v);
+    gh('').then(function(j){
+      if(j.permissions && j.permissions.push===false){ setToken(''); toast('This token can read the repo but not change it. Give it Contents: Read and write.',true); return; }
+      $('adm-token').value=''; adminInit(); toast('Connected.');
+    }).catch(function(e){ setToken(''); toast(e.status===401?'GitHub did not accept that token.':'Could not reach GitHub: '+e.message,true); });
+  });
+  $('adm-logout').addEventListener('click',function(){ setToken(''); adminInit(); toast('Token removed from this phone.'); });
+
+  /* five quick taps on the logo open Admin */
+  var taps=[];
+  $('logo').addEventListener('click',function(){
+    var t=Date.now(); taps=taps.filter(function(x){ return t-x<3000; }); taps.push(t);
+    if(taps.length>=5){ taps=[]; location.hash='#admin'; }
+  });
+
   /* views */
-  var names=['home','gallery','birthdays'];
+  var names=['home','gallery','birthdays','admin'];
   function show(){
     var h=(location.hash||'#home').slice(1); if(names.indexOf(h)<0) h='home';
     names.forEach(function(n){
-      document.getElementById('view-'+n).hidden = n!==h;
+      $('view-'+n).hidden = n!==h;
       var t=document.querySelector('[data-tab="'+n+'"]');
-      if(n===h) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current');
+      if(t){ if(n===h) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); }
     });
     window.scrollTo(0,0);
     if(h!=='home') stop();
+    if(h==='admin') adminInit();
   }
   window.addEventListener('hashchange',show);
   show();
