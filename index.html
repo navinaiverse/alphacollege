@@ -128,6 +128,25 @@ p{margin:0}
 .plax .carousel .slide img{transform:translate3d(0,var(--py,0px),0) scale(1.14);will-change:transform}
 .plax #view-home .card{opacity:0;transform:translate3d(0,42px,0) scale(.96);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
 .plax #view-home .card.in{opacity:1;transform:none}
+/* ---- story-style timeline ---- */
+#home-tl{background:none;border:0;padding:0;gap:14px}
+#home-tl h2{font-size:1.5rem;margin:6px 4px 0}
+.tl.tl2{padding:0;margin:0}
+.tl.tl2:before,.tl.tl2:after{display:none}
+.tl2 li{display:block;position:sticky;top:calc(84px + var(--i,0)*9px);height:min(66vw,300px);margin:0 0 22vh;border-radius:26px;overflow:hidden;background:var(--navy);box-shadow:0 18px 40px rgba(10,16,60,.35);transform:scale(var(--s,1));filter:brightness(var(--b,1));transform-origin:50% 0;padding:0;opacity:1}
+.tl2 li:last-child{margin-bottom:6vh}
+.tl2 li:before{display:none}
+.tc-ph{position:absolute;inset:0;overflow:hidden}
+.tc-ph img{position:absolute;left:0;top:-14%;width:100%;height:128%;max-width:none;object-fit:cover;border-radius:0;transform:translate3d(0,var(--ty,0px),0) scale(var(--z,1.08));will-change:transform}
+.tl2 li:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,16,60,.05) 35%,rgba(10,16,60,.86));pointer-events:none}
+.tc-year{position:absolute;z-index:2;left:16px;top:6px;font:800 76px/1 Outfit,Inter,sans-serif;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.9);transform:translate3d(var(--yx,0px),0,0);letter-spacing:-2px}
+.tc-txt{position:absolute;z-index:2;left:18px;right:18px;bottom:16px;color:#fff}
+.tc-txt b{display:block;font:800 1.4rem/1.15 Outfit,Inter,sans-serif;color:#fff}
+.tc-txt span{display:inline-block;margin-top:6px;background:var(--yellow);color:#10174A;font:700 .8rem Inter,sans-serif;padding:4px 10px;border-radius:999px}
+.plax .tl2 li{opacity:1;transform:scale(var(--s,1))}
+.plax .tl2 li:nth-child(even){transform:scale(var(--s,1))}
+.plax .tl2 li.in{transform:scale(var(--s,1))}
+.plax .tl2 img{transform:translate3d(0,var(--ty,0px),0) scale(var(--z,1.08))}
 .card.navy{position:relative;overflow:hidden}
 .card.navy>*{position:relative;z-index:1}
 .card.navy .orb{position:absolute;border-radius:50%;z-index:0;will-change:transform;pointer-events:none}
@@ -260,7 +279,7 @@ textarea{min-height:96px; resize:vertical}
 
     <div class="card" id="home-tl">
       <h2>Our meet-ups</h2>
-      <ol class="tl" id="tl-list"></ol>
+      <ol class="tl tl2" id="tl-list"></ol>
     </div>
   </section>
 
@@ -463,11 +482,15 @@ textarea{min-height:96px; resize:vertical}
 
   function renderTl(a){
     var ul=$('tl-list'); ul.textContent='';
-    a.forEach(function(t){
-      var li=document.createElement('li');
-      if(t.img){ var im=document.createElement('img'); im.src=t.img; im.alt=''; im.loading='lazy'; im.onerror=function(){im.remove();}; li.appendChild(im); }
-      var d=document.createElement('div'), b=document.createElement('b'), sp=document.createElement('span');
-      b.textContent=t.title; sp.textContent=t.when||''; d.appendChild(b); d.appendChild(sp); li.appendChild(d); ul.appendChild(li);
+    a.forEach(function(t,i){
+      var li=document.createElement('li'); li.style.setProperty('--i',i);
+      var ph=el('div','tc-ph');
+      if(t.img){ var im=document.createElement('img'); im.src=t.img; im.alt=''; im.loading='lazy'; im.onerror=function(){im.remove();}; ph.appendChild(im); }
+      li.appendChild(ph);
+      var y=(String(t.when||'').match(/\d{4}/)||[''])[0];
+      if(y) li.appendChild(el('div','tc-year',y));
+      var d=el('div','tc-txt'); d.appendChild(el('b','',t.title)); d.appendChild(el('span','',t.when||'')); li.appendChild(d);
+      ul.appendChild(li);
     });
     $('home-tl').hidden=!a.length;
   }
@@ -564,10 +587,15 @@ textarea{min-height:96px; resize:vertical}
       var m=document.querySelector('.card.navy');
       if(m){ var r=m.getBoundingClientRect(), off=(r.top+r.height/2)-vh/2;
         m.querySelectorAll('.orb').forEach(function(o){ o.style.transform='translate3d(0,'+(off*parseFloat(o.dataset.d)*-1).toFixed(1)+'px,0)'; }); }
-      var t=$('tl-list');
-      if(t){ var q=t.getBoundingClientRect(), p=(vh*.78-q.top)/Math.max(1,q.height);
-        t.style.setProperty('--tp',Math.max(.04,Math.min(1,p)).toFixed(3));
-        t.querySelectorAll('img').forEach(function(im){ var ir=im.getBoundingClientRect(); im.style.setProperty('--ty',(((ir.top-vh/2)*.04)).toFixed(1)+'px'); }); }
+      var lis=$('tl-list').children;
+      for(var k=0;k<lis.length;k++){
+        var li=lis[k], r=li.getBoundingClientRect(), pr=(r.top+r.height/2-vh/2)/vh;
+        var im=li.querySelector('img'); if(im){ im.style.setProperty('--ty',(pr*-70).toFixed(1)+'px'); im.style.setProperty('--z',(1.08+Math.max(0,1-Math.abs(pr))*.08).toFixed(3)); }
+        var yr=li.querySelector('.tc-year'); if(yr) yr.style.setProperty('--yx',(pr*90).toFixed(1)+'px');
+        var nx=lis[k+1];
+        if(nx){ var ov=(r.bottom-nx.getBoundingClientRect().top)/r.height; ov=Math.max(0,Math.min(1,ov));
+          li.style.setProperty('--s',(1-ov*.09).toFixed(3)); li.style.setProperty('--b',(1-ov*.45).toFixed(3)); }
+      }
     }
     function tick(){ if(!ticking){ ticking=true; requestAnimationFrame(frame); } }
     addEventListener('scroll',tick,{passive:true}); addEventListener('resize',function(){ vh=innerHeight; tick(); });
@@ -767,11 +795,11 @@ textarea{min-height:96px; resize:vertical}
   /* timeline */
   function thumbFromFile(file){
     return loadBitmap(file).then(function(bm){
-      var w=bm.width||bm.naturalWidth, h=bm.height||bm.naturalHeight, side=Math.min(w,h);
-      var sx=(w-side)/2, sy=Math.max(0,Math.min(h-side,(h-side)*0.4));
-      var c=document.createElement('canvas'); c.width=240; c.height=240;
-      var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,240,240); x.drawImage(bm,sx,sy,side,side,0,0,240,240);
-      return new Promise(function(res){ c.toBlob(res,'image/jpeg',.74); }).then(function(b){
+      var w=bm.width||bm.naturalWidth, h=bm.height||bm.naturalHeight, R=4/3, sw,sh,sx,sy;
+      if(w/h>R){ sh=h; sw=h*R; sx=(w-sw)/2; sy=0; } else { sw=w; sh=w/R; sx=0; sy=(h-sh)*0.4; }
+      var c=document.createElement('canvas'); c.width=720; c.height=540;
+      var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,720,540); x.drawImage(bm,sx,sy,sw,sh,0,0,720,540);
+      return new Promise(function(res){ c.toBlob(res,'image/jpeg',.72); }).then(function(b){
         if(!b) throw new Error('Could not process that photo.');
         return blobToB64(b).then(function(b64){ return {b64:b64, url:'data:image/jpeg;base64,'+b64}; });
       });
