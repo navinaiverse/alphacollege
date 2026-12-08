@@ -110,6 +110,10 @@ p{margin:0}
 .tl-ctl{display:flex;flex-direction:column;gap:4px;flex:none}
 .tl-ctl .x{height:30px!important;width:38px}
 .tl-ctl button:disabled{opacity:.3}
+.vis{display:flex;gap:10px}
+.vis>div{flex:1;background:var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center}
+.vis b{font:700 28px Outfit,Inter,sans-serif;color:var(--navy)}
+.vis span{font-size:13px;color:var(--muted)}
 .card.navy{background:var(--navy); border-color:transparent; color:#fff}
 .card.navy .muted{color:var(--hdr-sub)}
 .today{background:var(--mark); color:var(--mark-ink); border-radius:22px; padding:16px 18px; display:flex; flex-direction:column; gap:2px; box-shadow:0 10px 22px rgba(253,195,22,.28)}
@@ -293,6 +297,15 @@ textarea{min-height:96px; resize:vertical}
     </div>
 
     <div id="adm-main" hidden style="display:contents">
+      <div class="card">
+        <h2>Visitors</h2>
+        <div class="vis">
+          <div><b id="vis-people">…</b><span>people</span></div>
+          <div><b id="vis-opens">…</b><span>visits</span></div>
+        </div>
+        <p class="muted small" id="vis-note">People = different phones that opened the app. Visits = times it was opened. Your own visits with the admin token are not counted.</p>
+      </div>
+
       <div class="card">
         <h2>Home photos</h2>
         <p class="muted" id="adm-count">Loading photos</p>
@@ -487,6 +500,22 @@ textarea{min-height:96px; resize:vertical}
   track.addEventListener('pointerdown',stop);
   if(!reduce) timer=setInterval(function(){ if(track.clientWidth>0) go(cur+1); },5000);
 
+  /* ---------- visitor counter (counterapi.dev, no sign-up; counts only, no personal data) ---------- */
+  var CNT='https://api.counterapi.dev/v1/alphacollege-navinaiverse/';
+  function cnt(name,up){ return fetch(CNT+name+(up?'/up':'/'),{cache:'no-store'}).then(function(r){ if(r.status===404) return 0; if(!r.ok) throw 0; return r.json(); }).then(function(j){ return (j&&j.count)||0; }); }
+  (function countMe(){
+    try{
+      if(localStorage.getItem('alphaAdminToken')) return;
+      if(!sessionStorage.getItem('acVisit')){ sessionStorage.setItem('acVisit','1'); cnt('visits',true).catch(function(){}); }
+      if(!localStorage.getItem('acSeen')){ localStorage.setItem('acSeen','1'); cnt('people',true).catch(function(){}); }
+    }catch(e){}
+  })();
+  function loadVisitors(){
+    ['people','opens'].forEach(function(k){ $('vis-'+k).textContent='…'; });
+    cnt('people').then(function(n){ $('vis-people').textContent=n; }).catch(function(){ $('vis-people').textContent='–'; });
+    cnt('visits').then(function(n){ $('vis-opens').textContent=n; }).catch(function(){ $('vis-opens').textContent='–'; });
+  }
+
   /* ---------- admin: edits are saved to GitHub with a token kept only in this browser ---------- */
   var TOKEN_KEY='alphaAdminToken';
   var adm={photos:[], bd:[], bdSha:'', siteSha:'', tl:[], tlSha:'', busy:false};
@@ -526,7 +555,7 @@ textarea{min-height:96px; resize:vertical}
     if(tk) loadAdmin();
   }
   function loadAdmin(){
-    loadPhotos();
+    loadPhotos(); loadVisitors();
     getFile('data/birthdays.json').then(function(j){
       adm.bdSha=j.sha; adm.bd=JSON.parse(fromB64(j.content)); renderBdEditor();
     }).catch(adminError);
