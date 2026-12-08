@@ -117,6 +117,28 @@ p{margin:0}
 .ph .mv{position:absolute;right:6px;bottom:6px;display:flex;gap:5px}
 .ph .mv button{width:36px;height:32px;border:0;border-radius:10px;background:var(--yellow);color:var(--navy);font:700 1rem Inter,sans-serif;cursor:pointer}
 .ph .mv button:disabled{opacity:.3}
+/* ---- parallax (remove this block + the "parallax" script to revert) ---- */
+.fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fx i{position:absolute;border-radius:50%;filter:blur(46px);opacity:.5;will-change:transform}
+.fx i:nth-child(1){width:260px;height:260px;left:-90px;top:120px;background:#2D7BFF}
+.fx i:nth-child(2){width:220px;height:220px;right:-80px;top:46vh;background:#FDC316}
+.fx i:nth-child(3){width:240px;height:240px;left:10vw;top:96vh;background:#E0457B}
+@media (prefers-color-scheme:dark){.fx i{opacity:.28}}
+.page{position:relative;z-index:1}
+.plax .carousel .slide img{transform:translate3d(0,var(--py,0px),0) scale(1.14);will-change:transform}
+.plax #view-home .card{opacity:0;transform:translate3d(0,42px,0) scale(.96);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.plax #view-home .card.in{opacity:1;transform:none}
+.card.navy{position:relative;overflow:hidden}
+.card.navy>*{position:relative;z-index:1}
+.card.navy .orb{position:absolute;border-radius:50%;z-index:0;will-change:transform;pointer-events:none}
+.card.navy .orb.a{width:150px;height:150px;right:-40px;top:-50px;background:radial-gradient(circle at 30% 30%,#FDC316,rgba(253,195,22,0) 70%);opacity:.55}
+.card.navy .orb.b{width:110px;height:110px;right:50px;bottom:-60px;background:radial-gradient(circle at 30% 30%,#E0457B,rgba(224,69,123,0) 70%);opacity:.5}
+.tl:after{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--yellow),var(--navy));transform-origin:top;transform:scaleY(var(--tp,1));border-radius:2px}
+.plax .tl li{opacity:0;transform:translate3d(-26px,0,0);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.plax .tl li:nth-child(even){transform:translate3d(26px,0,0)}
+.plax .tl li.in{opacity:1;transform:none}
+.plax .tl img{transform:translate3d(0,var(--ty,0px),0);will-change:transform}
+@media (prefers-reduced-motion:reduce){.fx{display:none}.plax .carousel .slide img{transform:none}.plax #view-home .card,.plax .tl li{opacity:1;transform:none;transition:none}}
 .card.navy{background:var(--navy); border-color:transparent; color:#fff}
 .card.navy .muted{color:var(--hdr-sub)}
 .today{background:var(--mark); color:var(--mark-ink); border-radius:22px; padding:16px 18px; display:flex; flex-direction:column; gap:2px; box-shadow:0 10px 22px rgba(253,195,22,.28)}
@@ -211,6 +233,7 @@ textarea{min-height:96px; resize:vertical}
   </div>
 </header>
 
+<div class="fx" aria-hidden="true"><i></i><i></i><i></i></div>
 <main class="page">
   <!-- HOME -->
   <section id="view-home" class="view">
@@ -224,6 +247,7 @@ textarea{min-height:96px; resize:vertical}
     <div id="home-today"></div>
 
     <div class="card navy">
+      <span class="orb a" data-d="-.10"></span><span class="orb b" data-d=".14"></span>
       <h2 id="corner-title">Our Memories</h2>
       <p class="tag" id="corner-tag">A place to relive, reconnect &amp; celebrate.</p>
       <p class="muted" id="corner-text">One college, countless memories. From old photographs and unforgettable moments to reunions and birthdays, let's keep our friendships alive and our memories growing.</p>
@@ -510,6 +534,46 @@ textarea{min-height:96px; resize:vertical}
   });
   track.addEventListener('pointerdown',stop);
   if(!reduce) timer=setInterval(function(){ if(track.clientWidth>0) go(cur+1); },5000);
+
+
+  /* ---------- parallax (remove to revert) ---------- */
+  (function(){
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var root=document.documentElement; root.classList.add('plax');
+    var blobs=document.querySelectorAll('.fx i'), rates=[-.12,-.28,-.2];
+    var io=('IntersectionObserver' in window) ? new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    },{threshold:.12}) : null;
+    function watch(){
+      document.querySelectorAll('#view-home .card, .tl li').forEach(function(n,i){
+        if(n.__w) return; n.__w=1;
+        if(io) io.observe(n); else n.classList.add('in');
+      });
+    }
+    watch();
+    var tl=$('tl-list'); if(tl) new MutationObserver(watch).observe(tl,{childList:true});
+    var ticking=false, vh=window.innerHeight;
+    function frame(){
+      ticking=false;
+      var y=window.scrollY||0;
+      blobs.forEach(function(b,i){ b.style.transform='translate3d(0,'+(y*rates[i]).toFixed(1)+'px,0)'; });
+      if($('view-home').hidden) return;
+      var c=document.querySelector('.carousel').getBoundingClientRect();
+      var mid=(c.top+c.height/2)-vh/2;
+      document.querySelector('.carousel').style.setProperty('--py',(mid*-.1).toFixed(1)+'px');
+      var m=document.querySelector('.card.navy');
+      if(m){ var r=m.getBoundingClientRect(), off=(r.top+r.height/2)-vh/2;
+        m.querySelectorAll('.orb').forEach(function(o){ o.style.transform='translate3d(0,'+(off*parseFloat(o.dataset.d)*-1).toFixed(1)+'px,0)'; }); }
+      var t=$('tl-list');
+      if(t){ var q=t.getBoundingClientRect(), p=(vh*.78-q.top)/Math.max(1,q.height);
+        t.style.setProperty('--tp',Math.max(.04,Math.min(1,p)).toFixed(3));
+        t.querySelectorAll('img').forEach(function(im){ var ir=im.getBoundingClientRect(); im.style.setProperty('--ty',(((ir.top-vh/2)*.04)).toFixed(1)+'px'); }); }
+    }
+    function tick(){ if(!ticking){ ticking=true; requestAnimationFrame(frame); } }
+    addEventListener('scroll',tick,{passive:true}); addEventListener('resize',function(){ vh=innerHeight; tick(); });
+    addEventListener('hashchange',function(){ setTimeout(function(){ watch(); tick(); },60); });
+    frame();
+  })();
 
   /* ---------- visitor counter (abacus.jasoncameron.dev, no sign-up; counts only, no personal data) ---------- */
   var CNT='https://abacus.jasoncameron.dev/';
