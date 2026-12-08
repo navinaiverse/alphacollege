@@ -114,6 +114,9 @@ p{margin:0}
 .vis>div{flex:1;background:var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center}
 .vis b{font:700 28px Outfit,Inter,sans-serif;color:var(--navy)}
 .vis span{font-size:13px;color:var(--muted)}
+.ph .mv{position:absolute;right:6px;bottom:6px;display:flex;gap:5px}
+.ph .mv button{width:36px;height:32px;border:0;border-radius:10px;background:var(--yellow);color:var(--navy);font:700 1rem Inter,sans-serif;cursor:pointer}
+.ph .mv button:disabled{opacity:.3}
 .card.navy{background:var(--navy); border-color:transparent; color:#fff}
 .card.navy .muted{color:var(--hdr-sub)}
 .today{background:var(--mark); color:var(--mark-ink); border-radius:22px; padding:16px 18px; display:flex; flex-direction:column; gap:2px; box-shadow:0 10px 22px rgba(253,195,22,.28)}
@@ -314,7 +317,8 @@ textarea{min-height:96px; resize:vertical}
           <label class="btn primary" for="adm-file">Add photos</label>
           <input id="adm-file" class="vh" type="file" accept="image/*" multiple>
         </div>
-        <p class="muted small">Photos are resized to fit 1080 px and about 300 KB before upload. They appear in the order of their numbers; new ones go at the end.</p>
+        <div class="btn-row"><button class="btn primary" id="adm-order-save" type="button" hidden>Save order</button></div>
+        <p class="muted small">Use the arrows to change the order they show on Home, then tap Save order. Photos are resized to fit 1080 px and about 300 KB before upload. New ones go at the end.</p>
       </div>
 
       <div class="card">
@@ -468,12 +472,19 @@ textarea{min-height:96px; resize:vertical}
     rebuildDots();
   }
   build(DEFAULTS);
-  fetch(API+'/contents/carousel?ref='+BRANCH,{headers:{Accept:'application/vnd.github+json'}})
-    .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
-    .then(function(list){
+  function byOrder(order){
+    return function(a,b){
+      var x=order.indexOf(a.n), y=order.indexOf(b.n);
+      if(x<0) x=1e6; if(y<0) y=1e6;
+      return (x-y) || a.n.localeCompare(b.n,undefined,{numeric:true});
+    };
+  }
+  function getOrder(){ return fetch('data/carousel.json',{cache:'no-cache'}).then(function(r){ return r.ok ? r.json() : []; }).then(function(a){ return Array.isArray(a)?a:[]; }).catch(function(){ return []; }); }
+  Promise.all([fetch(API+'/contents/carousel?ref='+BRANCH,{headers:{Accept:'application/vnd.github+json'}}).then(function(r){ return r.ok ? r.json() : Promise.reject(); }), getOrder()])
+    .then(function(res){ var list=res[0], order=res[1];
       var items=list.filter(function(f){ return f.type==='file' && /\.(jpe?g|png|webp)$/i.test(f.name); })
         .map(function(f){ return {n:f.name, v:(f.sha||'').slice(0,7)}; })
-        .sort(function(a,b){ return a.n.localeCompare(b.n,undefined,{numeric:true}); }).slice(0,8);
+        .sort(byOrder(order)).slice(0,8);
       if(items.length && items.map(function(x){ return x.n+x.v; }).join('|')!==shown) build(items);
     }).catch(function(){});
 
@@ -518,7 +529,7 @@ textarea{min-height:96px; resize:vertical}
 
   /* ---------- admin: edits are saved to GitHub with a token kept only in this browser ---------- */
   var TOKEN_KEY='alphaAdminToken';
-  var adm={photos:[], bd:[], bdSha:'', siteSha:'', tl:[], tlSha:'', busy:false};
+  var adm={photos:[], order:[], orderSha:'', orderDirty:false, bd:[], bdSha:'', siteSha:'', tl:[], tlSha:'', busy:false};
   function getToken(){ try{ return localStorage.getItem(TOKEN_KEY)||''; }catch(e){ return ''; } }
   function setToken(v){ try{ if(v) localStorage.setItem(TOKEN_KEY,v); else localStorage.removeItem(TOKEN_KEY); }catch(e){} }
   var toastT=0;
@@ -575,18 +586,34 @@ textarea{min-height:96px; resize:vertical}
 
   /* photos */
   function loadPhotos(){
-    return gh('/contents/carousel?ref='+BRANCH).then(function(list){
+    return Promise.all([
+      gh('/contents/carousel?ref='+BRANCH),
+      getFile('data/carousel.json').then(function(j){ adm.orderSha=j.sha; return JSON.parse(fromB64(j.content)); }).catch(function(e){ if(e.status===404){ adm.orderSha=''; return []; } throw e; })
+    ]).then(function(res){
+      var list=res[0], order=res[1]; adm.order=order;
       adm.photos=list.filter(function(f){ return f.type==='file' && /\.(jpe?g|png|webp)$/i.test(f.name); })
-        .sort(function(a,b){ return a.name.localeCompare(b.name,undefined,{numeric:true}); });
-      renderPhotos();
+        .sort(function(a,b){
+          var x=order.indexOf(a.name), y=order.indexOf(b.name); if(x<0) x=1e6; if(y<0) y=1e6;
+          return (x-y) || a.name.localeCompare(b.name,undefined,{numeric:true});
+        });
+      adm.orderDirty=false; renderPhotos();
     }).catch(adminError);
+  }
+  function movephoto(i,d){
+    var j=i+d; if(j<0||j>=adm.photos.length) return;
+    adm.photos.splice(j,0,adm.photos.splice(i,1)[0]); adm.orderDirty=true; renderPhotos();
   }
   function renderPhotos(){
     var box=$('adm-photos'); box.textContent='';
-    adm.photos.forEach(function(f){
+    adm.photos.forEach(function(f,idx){
       var d=el('div','ph');
       var im=document.createElement('img'); im.alt=f.name; im.loading='lazy'; im.src=f.download_url||('carousel/'+encodeURIComponent(f.name)); d.appendChild(im);
       d.appendChild(el('span','nm',f.name));
+      var mv=el('div','mv');
+      var up=el('button','',"\u2190"); up.type='button'; up.setAttribute('aria-label','Move earlier'); up.disabled=(idx===0);
+      var dn=el('button','',"\u2192"); dn.type='button'; dn.setAttribute('aria-label','Move later'); dn.disabled=(idx===adm.photos.length-1);
+      up.addEventListener('click',function(){ movephoto(idx,-1); }); dn.addEventListener('click',function(){ movephoto(idx,1); });
+      mv.appendChild(up); mv.appendChild(dn); d.appendChild(mv);
       var del=el('button','del','Delete'); del.type='button';
       var armed=0;
       del.addEventListener('click',function(){
@@ -601,6 +628,7 @@ textarea{min-height:96px; resize:vertical}
     });
     if(!adm.photos.length) box.appendChild(el('p','muted','No photos yet.'));
     $('adm-count').textContent=adm.photos.length+' of 8 photos';
+    $('adm-order-save').hidden=!adm.orderDirty;
   }
   function imgFromFile(file){ return new Promise(function(res,rej){ var u=URL.createObjectURL(file), im=new Image(); im.onload=function(){ URL.revokeObjectURL(u); res(im); }; im.onerror=function(){ URL.revokeObjectURL(u); rej(new Error('Could not open that photo. Try a JPG or PNG.')); }; im.src=u; }); }
   function loadBitmap(file){
@@ -648,6 +676,15 @@ textarea{min-height:96px; resize:vertical}
     files.forEach(function(f){ chain=chain.then(function(){ return uploadOne(f); }); });
     chain.then(function(){ toast(files.length+(files.length===1?' photo':' photos')+' saved. Live in about a minute.'); })
       .catch(adminError).then(function(){ setBusy(false); loadPhotos(); });
+  });
+
+  $('adm-order-save').addEventListener('click',function(){
+    if(adm.busy) return;
+    setBusy(true);
+    var text=JSON.stringify(adm.photos.map(function(f){ return f.name; }),null,1)+'\n';
+    putFile('data/carousel.json',toB64(text),'Admin: reorder carousel photos',adm.orderSha||undefined)
+      .then(function(r){ adm.orderSha=r.content.sha; adm.orderDirty=false; renderPhotos(); toast('Order saved. Live in about a minute.'); })
+      .catch(adminError).then(function(){ setBusy(false); });
   });
 
   /* welcome card */
