@@ -141,6 +141,7 @@ p{margin:0}
 .tc-year{position:absolute;z-index:2;left:16px;top:6px;font:800 76px/1 Outfit,Inter,sans-serif;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.9);transform:translate3d(var(--yx,0px),0,0);letter-spacing:-2px}
 .tc-txt{position:absolute;z-index:2;left:18px;right:18px;bottom:16px;color:#fff}
 .tc-txt b{display:block;font:800 1.4rem/1.15 Outfit,Inter,sans-serif;color:#fff}
+.tc-txt span:empty{display:none}
 .tc-txt span{display:inline-block;margin-top:6px;background:var(--yellow);color:#10174A;font:700 .8rem Inter,sans-serif;padding:4px 10px;border-radius:999px}
 .plax .tl2 li{opacity:1;transform:scale(var(--s,1))}
 .plax .tl2 li:nth-child(even){transform:scale(var(--s,1))}
@@ -516,13 +517,14 @@ textarea{min-height:96px; resize:vertical}
 
   function renderTl(a){
     var ul=$('tl-list'); ul.textContent='';
-    a.forEach(function(t){
+    var ha=a.filter(function(t){ return t.home!==false; });
+    ha.forEach(function(t){
       var li=document.createElement('li');
       if(t.img){ var im=document.createElement('img'); im.src=t.img; im.alt=''; im.loading='lazy'; im.onerror=function(){im.remove();}; li.appendChild(im); }
       var d=document.createElement('div'), b=document.createElement('b'), sp=document.createElement('span');
       b.textContent=t.title; sp.textContent=t.when||''; d.appendChild(b); d.appendChild(sp); li.appendChild(d); ul.appendChild(li);
     });
-    $('home-tl').hidden=!a.length;
+    $('home-tl').hidden=!ha.length;
     var gl=$('gl-tl'); gl.textContent='';
     a.forEach(function(t,i){
       var li=document.createElement('li'); li.style.setProperty('--i',i);
@@ -982,7 +984,7 @@ textarea{min-height:96px; resize:vertical}
       });
     });
     chain.then(function(){
-      var out=adm.tl.map(function(t){ var o={title:String(t.title).trim(),when:String(t.when||'').trim()}; if(t.img) o.img=t.img; if(t.photos&&t.photos.length) o.photos=t.photos; return o; });
+      var out=adm.tl.map(function(t){ var o={title:String(t.title).trim(),when:String(t.when||'').trim()}; if(t.img) o.img=t.img; if(t.photos&&t.photos.length) o.photos=t.photos; if(t.home===false) o.home=false; return o; });
       var text=JSON.stringify(out,null,1)+'\n';
       return putFile('data/timeline.json',toB64(text),'Admin: update meet-up timeline',adm.tlSha||undefined).then(function(r){
         adm.tlSha=r.content.sha; adm.tl=out; renderTlEditor(); renderTl(out);

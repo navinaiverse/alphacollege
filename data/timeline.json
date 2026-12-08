@@ -22,7 +22,17 @@
  {
   "title": "Eco Park",
   "when": "Jan 2020",
-  "img": "timeline/eco-park.jpg"
+  "img": "timeline/eco-park.jpg",
+  "photos": [
+   "timeline/p/eco-park-1.jpg",
+   "timeline/p/eco-park-2.jpg",
+   "timeline/p/eco-park-3.jpg",
+   "timeline/p/eco-park-4.jpg",
+   "timeline/p/eco-park-5.jpg",
+   "timeline/p/eco-park-6.jpg",
+   "timeline/p/eco-park-7.jpg",
+   "timeline/p/eco-park-8.jpg"
+  ]
  },
  {
   "title": "Children's Park",
@@ -37,11 +47,53 @@
  {
   "title": "Kutralam Trip",
   "when": "Sep 2006",
-  "img": "timeline/kutralam-trip-mxd4wvp8.jpg"
+  "img": "timeline/kutralam-trip-mxd4wvp8.jpg",
+  "photos": [
+   "timeline/p/kutralam-1.jpg",
+   "timeline/p/kutralam-2.jpg",
+   "timeline/p/kutralam-3.jpg",
+   "timeline/p/kutralam-4.jpg",
+   "timeline/p/kutralam-5.jpg"
+  ]
  },
  {
   "title": "Ooty Trip",
   "when": "Jun 2002",
-  "img": "timeline/ooty-trip-mxew9slu.jpg"
+  "img": "timeline/ooty-trip-mxew9slu.jpg",
+  "photos": [
+   "timeline/p/ooty-1.jpg",
+   "timeline/p/ooty-2.jpg",
+   "timeline/p/ooty-3.jpg",
+   "timeline/p/ooty-4.jpg",
+   "timeline/p/ooty-5.jpg",
+   "timeline/p/ooty-6.jpg",
+   "timeline/p/ooty-7.jpg",
+   "timeline/p/ooty-8.jpg"
+  ]
+ },
+ {
+  "title": "College Days",
+  "when": "",
+  "img": "timeline/college-days.jpg",
+  "photos": [
+   "timeline/p/college-days-1.jpg",
+   "timeline/p/college-days-2.jpg",
+   "timeline/p/college-days-3.jpg",
+   "timeline/p/college-days-4.jpg",
+   "timeline/p/college-days-5.jpg",
+   "timeline/p/college-days-6.jpg",
+   "timeline/p/college-days-7.jpg",
+   "timeline/p/college-days-8.jpg",
+   "timeline/p/college-days-9.jpg",
+   "timeline/p/college-days-10.jpg",
+   "timeline/p/college-days-11.jpg",
+   "timeline/p/college-days-12.jpg",
+   "timeline/p/college-days-13.jpg",
+   "timeline/p/college-days-14.jpg",
+   "timeline/p/college-days-15.jpg",
+   "timeline/p/college-days-16.jpg",
+   "timeline/p/college-days-17.jpg"
+  ],
+  "home": false
  }
 ]
