@@ -511,14 +511,15 @@ textarea{min-height:96px; resize:vertical}
   track.addEventListener('pointerdown',stop);
   if(!reduce) timer=setInterval(function(){ if(track.clientWidth>0) go(cur+1); },5000);
 
-  /* ---------- visitor counter (counterapi.dev, no sign-up; counts only, no personal data) ---------- */
-  var CNT='https://api.counterapi.dev/v1/alphacollege-navinaiverse/';
-  function cnt(name,up){ return fetch(CNT+name+(up?'/up':'/'),{cache:'no-store'}).then(function(r){ if(r.status===404) return 0; if(!r.ok) throw 0; return r.json(); }).then(function(j){ return (j&&j.count)||0; }); }
+  /* ---------- visitor counter (abacus.jasoncameron.dev, no sign-up; counts only, no personal data) ---------- */
+  var CNT='https://abacus.jasoncameron.dev/';
+  var CNS='alphacollege-navinaiverse/';
+  function cnt(name,up){ return fetch(CNT+(up?'hit/':'get/')+CNS+name,{cache:'no-store'}).then(function(r){ if(r.status===404) return 0; if(!r.ok) throw 0; return r.json(); }).then(function(j){ return (j&&j.value)||0; }); }
   (function countMe(){
     try{
       if(localStorage.getItem('alphaAdminToken')) return;
-      if(!sessionStorage.getItem('acVisit')){ sessionStorage.setItem('acVisit','1'); cnt('visits',true).catch(function(){}); }
-      if(!localStorage.getItem('acSeen')){ localStorage.setItem('acSeen','1'); cnt('people',true).catch(function(){}); }
+      if(!sessionStorage.getItem('acVisit2')){ sessionStorage.setItem('acVisit2','1'); cnt('visits',true).catch(function(){}); }
+      if(!localStorage.getItem('acSeen2')){ localStorage.setItem('acSeen2','1'); cnt('people',true).catch(function(){}); }
     }catch(e){}
   })();
   function loadVisitors(){
