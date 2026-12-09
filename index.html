@@ -920,7 +920,10 @@ textarea{min-height:96px; resize:vertical}
       var side=Math.min(w,h);
       return drawJpeg(bm,w,h,0,0,Math.round(w*k),Math.round(h*k),.7).then(function(full){
         return drawJpeg(bm,side,side,(w-side)/2,(h-side)/2,160,160,.7).then(function(tb){
-          return {b64:full, tb64:tb, url:'data:image/jpeg;base64,'+tb};
+          var mw=Math.min(480,w), mh=Math.round(h*mw/w);
+          return drawJpeg(bm,w,h,0,0,mw,mh,.72).then(function(mb){
+            return {b64:full, tb64:tb, mb64:mb, url:'data:image/jpeg;base64,'+tb};
+          });
         });
       });
     });
@@ -962,13 +965,13 @@ textarea{min-height:96px; resize:vertical}
         var add=el('label','btn tl-padd','Add photos'); var mf=document.createElement('input'); mf.type='file'; mf.accept='image/*'; mf.multiple=true; mf.className='vh';
         mf.addEventListener('change',function(){
           var fs=[].slice.call(mf.files); if(!fs.length) return;
-          var room=8-all; if(fs.length>room){ toast('Max 8 photos per meet-up. Adding the first '+Math.max(room,0)+'.',true); fs=fs.slice(0,Math.max(room,0)); }
+          var room=40-all; if(fs.length>room){ toast('Max 40 photos per meet-up. Adding the first '+Math.max(room,0)+'.',true); fs=fs.slice(0,Math.max(room,0)); }
           t._np=t._np||[];
           fs.reduce(function(pr,f){ return pr.then(function(){ return storyFromFile(f).then(function(r){ t._np.push(r); }); }); },Promise.resolve())
             .then(function(){ renderTlEditor(); }).catch(adminError);
         });
         add.appendChild(mf); pn.appendChild(add);
-        pn.appendChild(el('p','muted small','Keep only the best 5 or so. Photos are resized for fast loading.'));
+        pn.appendChild(el('p','muted small','Tap × on a photo to remove it, or Add photos to upload more. Then press Save timeline. Photos are resized for fast loading.'));
         box.appendChild(pn);
       }
     });
@@ -988,7 +991,7 @@ textarea{min-height:96px; resize:vertical}
       (t._np||[]).forEach(function(n){
         chain=chain.then(function(){
           var base='timeline/p/'+slug(t.title), path=base+'.jpg';
-          return putFile(path,n.b64,'Admin: story photo').then(function(){ return putFile(base+'-t.jpg',n.tb64,'Admin: story photo thumb'); })
+          return putFile(path,n.b64,'Admin: story photo').then(function(){ return putFile(base+'-t.jpg',n.tb64,'Admin: story photo thumb'); }).then(function(){ return putFile(base+'-m.jpg',n.mb64,'Admin: story photo grid'); })
             .then(function(){ (t.photos=t.photos||[]).push(path); });
         });
       });
