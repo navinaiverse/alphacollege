@@ -1,156 +1,129 @@
 [
-  {
-    "title": "Reunion 2026",
-    "when": "Jul 2026",
-    "img": "timeline/reunion-2026.jpg",
-    "photos": [
-      "timeline/p/reunion-2026-1.jpg",
-      "timeline/p/reunion-2026-2.jpg",
-      "timeline/p/reunion-2026-3.jpg",
-      "timeline/p/reunion-2026-4.jpg",
-      "timeline/p/reunion-2026-5.jpg",
-      "timeline/p/reunion-2026-6.jpg",
-      "timeline/p/reunion-2026-7.jpg",
-      "timeline/p/reunion-2026-8.jpg",
-      "timeline/p/reunion-2026-9.jpg",
-      "timeline/p/reunion-2026-10.jpg",
-      "timeline/p/reunion-2026-11.jpg",
-      "timeline/p/reunion-2026-12.jpg",
-      "timeline/p/reunion-2026-13.jpg",
-      "timeline/p/reunion-2026-14.jpg"
-    ]
-  },
-  {
-    "title": "VGP Wonderworld",
-    "when": "Dec 2025",
-    "img": "timeline/vgp-wonderworld.jpg",
-    "photos": [
-      "timeline/p/vgp-wonderworld-1.jpg",
-      "timeline/p/vgp-wonderworld-2.jpg",
-      "timeline/p/vgp-wonderworld-3.jpg",
-      "timeline/p/vgp-wonderworld-4.jpg",
-      "timeline/p/vgp-wonderworld-5.jpg",
-      "timeline/p/vgp-wonderworld-6.jpg",
-      "timeline/p/vgp-wonderworld-7.jpg",
-      "timeline/p/vgp-wonderworld-8.jpg",
-      "timeline/p/vgp-wonderworld-9.jpg",
-      "timeline/p/vgp-wonderworld-10.jpg",
-      "timeline/p/vgp-wonderworld-11.jpg",
-      "timeline/p/vgp-wonderworld-12.jpg",
-      "timeline/p/vgp-wonderworld-13.jpg"
-    ]
-  },
-  {
-    "title": "Smart Bike Ride",
-    "when": "Feb 2020",
-    "img": "timeline/smart-bike-ride.jpg",
-    "photos": [
-      "timeline/p/smart-bike-ride-1.jpg",
-      "timeline/p/smart-bike-ride-2.jpg",
-      "timeline/p/smart-bike-ride-3.jpg",
-      "timeline/p/smart-bike-ride-4.jpg"
-    ]
-  },
-  {
-    "title": "Sunday Beach Walk",
-    "when": "Feb 2020 & Mar 2021",
-    "img": "timeline/sunday-beach-walk.jpg",
-    "photos": [
-      "timeline/p/sunday-beach-walk-1.jpg",
-      "timeline/p/sunday-beach-walk-2.jpg",
-      "timeline/p/sunday-beach-walk-3.jpg",
-      "timeline/p/sunday-beach-walk-4.jpg",
-      "timeline/p/sunday-beach-walk-5.jpg",
-      "timeline/p/sunday-beach-walk-6.jpg",
-      "timeline/p/sunday-beach-walk-7.jpg",
-      "timeline/p/sunday-beach-walk-8.jpg",
-      "timeline/p/sunday-beach-walk-9.jpg",
-      "timeline/p/sunday-beach-walk-10.jpg",
-      "timeline/p/sunday-beach-walk-11.jpg",
-      "timeline/p/sunday-beach-walk-12.jpg"
-    ]
-  },
-  {
-    "title": "Eco Park",
-    "when": "Jan 2020",
-    "img": "timeline/eco-park.jpg",
-    "photos": [
-      "timeline/p/eco-park-1.jpg",
-      "timeline/p/eco-park-2.jpg",
-      "timeline/p/eco-park-3.jpg",
-      "timeline/p/eco-park-4.jpg",
-      "timeline/p/eco-park-5.jpg",
-      "timeline/p/eco-park-6.jpg",
-      "timeline/p/eco-park-7.jpg",
-      "timeline/p/eco-park-8.jpg"
-    ]
-  },
-  {
-    "title": "Children's Park",
-    "when": "Sep 2019",
-    "img": "timeline/childrens-park.jpg"
-  },
-  {
-    "title": "Tea and Coffee Catch Up",
-    "when": "Aug 2019",
-    "img": "timeline/tea-coffee.jpg",
-    "photos": [
-      "timeline/p/tea-coffee-1.jpg",
-      "timeline/p/tea-coffee-2.jpg",
-      "timeline/p/tea-coffee-3.jpg",
-      "timeline/p/tea-coffee-4.jpg"
-    ]
-  },
-  {
-    "title": "Kutralam Trip",
-    "when": "Sep 2006",
-    "img": "timeline/kutralam-trip-mxd4wvp8.jpg",
-    "photos": [
-      "timeline/p/kutralam-1.jpg",
-      "timeline/p/kutralam-2.jpg",
-      "timeline/p/kutralam-3.jpg",
-      "timeline/p/kutralam-4.jpg",
-      "timeline/p/kutralam-5.jpg"
-    ]
-  },
-  {
-    "title": "Ooty Trip",
-    "when": "Jun 2002",
-    "img": "timeline/ooty-trip-mxew9slu.jpg",
-    "photos": [
-      "timeline/p/ooty-1.jpg",
-      "timeline/p/ooty-2.jpg",
-      "timeline/p/ooty-3.jpg",
-      "timeline/p/ooty-4.jpg",
-      "timeline/p/ooty-5.jpg",
-      "timeline/p/ooty-6.jpg",
-      "timeline/p/ooty-7.jpg",
-      "timeline/p/ooty-8.jpg"
-    ]
-  },
-  {
-    "title": "College Days",
-    "when": "",
-    "img": "timeline/college-days.jpg",
-    "photos": [
-      "timeline/p/college-days-1.jpg",
-      "timeline/p/college-days-2.jpg",
-      "timeline/p/college-days-3.jpg",
-      "timeline/p/college-days-4.jpg",
-      "timeline/p/college-days-5.jpg",
-      "timeline/p/college-days-6.jpg",
-      "timeline/p/college-days-7.jpg",
-      "timeline/p/college-days-8.jpg",
-      "timeline/p/college-days-9.jpg",
-      "timeline/p/college-days-10.jpg",
-      "timeline/p/college-days-11.jpg",
-      "timeline/p/college-days-12.jpg",
-      "timeline/p/college-days-13.jpg",
-      "timeline/p/college-days-14.jpg",
-      "timeline/p/college-days-15.jpg",
-      "timeline/p/college-days-16.jpg",
-      "timeline/p/college-days-17.jpg"
-    ],
-    "home": false
-  }
+ {
+  "title": "Reunion 2026",
+  "when": "Jul 2026",
+  "img": "timeline/reunion-2026.jpg",
+  "photos": [
+   "timeline/p/reunion-2026-3.jpg",
+   "timeline/p/reunion-2026-9.jpg",
+   "timeline/p/reunion-2026-12.jpg",
+   "timeline/p/reunion-2026-13.jpg"
+  ]
+ },
+ {
+  "title": "VGP Wonderworld",
+  "when": "Dec 2025",
+  "img": "timeline/vgp-wonderworld.jpg",
+  "photos": [
+   "timeline/p/vgp-wonderworld-1.jpg",
+   "timeline/p/vgp-wonderworld-5.jpg",
+   "timeline/p/vgp-wonderworld-9.jpg",
+   "timeline/p/vgp-wonderworld-11.jpg",
+   "timeline/p/vgp-wonderworld-13.jpg"
+  ]
+ },
+ {
+  "title": "Smart Bike Ride",
+  "when": "Feb 2020",
+  "img": "timeline/smart-bike-ride.jpg",
+  "photos": [
+   "timeline/p/smart-bike-ride-1.jpg",
+   "timeline/p/smart-bike-ride-3.jpg",
+   "timeline/p/smart-bike-ride-4.jpg"
+  ]
+ },
+ {
+  "title": "Sunday Beach Walk",
+  "when": "Feb 2020 & Mar 2021",
+  "img": "timeline/sunday-beach-walk.jpg",
+  "photos": [
+   "timeline/p/sunday-beach-walk-1.jpg",
+   "timeline/p/sunday-beach-walk-2.jpg",
+   "timeline/p/sunday-beach-walk-5.jpg",
+   "timeline/p/sunday-beach-walk-6.jpg",
+   "timeline/p/sunday-beach-walk-7.jpg",
+   "timeline/p/sunday-beach-walk-8.jpg",
+   "timeline/p/sunday-beach-walk-9.jpg",
+   "timeline/p/sunday-beach-walk-10.jpg",
+   "timeline/p/sunday-beach-walk-11.jpg",
+   "timeline/p/sunday-beach-walk-12.jpg"
+  ]
+ },
+ {
+  "title": "Eco Park",
+  "when": "Jan 2020",
+  "img": "timeline/eco-park.jpg",
+  "photos": [
+   "timeline/p/eco-park-1.jpg",
+   "timeline/p/eco-park-2.jpg",
+   "timeline/p/eco-park-3.jpg",
+   "timeline/p/eco-park-5.jpg",
+   "timeline/p/eco-park-8.jpg"
+  ]
+ },
+ {
+  "title": "Children's Park",
+  "when": "Sep 2019",
+  "img": "timeline/childrens-park.jpg"
+ },
+ {
+  "title": "Tea and Coffee Catch Up",
+  "when": "Aug 2019",
+  "img": "timeline/tea-coffee.jpg",
+  "photos": [
+   "timeline/p/tea-coffee-1.jpg",
+   "timeline/p/tea-coffee-2.jpg",
+   "timeline/p/tea-coffee-3.jpg",
+   "timeline/p/tea-coffee-4.jpg"
+  ]
+ },
+ {
+  "title": "Kutralam Trip",
+  "when": "Sep 2006",
+  "img": "timeline/kutralam-trip-mxd4wvp8.jpg",
+  "photos": [
+   "timeline/p/kutralam-2.jpg",
+   "timeline/p/kutralam-3.jpg",
+   "timeline/p/kutralam-4.jpg"
+  ]
+ },
+ {
+  "title": "Ooty Trip",
+  "when": "Jun 2002",
+  "img": "timeline/ooty-trip-mxew9slu.jpg",
+  "photos": [
+   "timeline/p/ooty-1.jpg",
+   "timeline/p/ooty-3.jpg",
+   "timeline/p/ooty-4.jpg",
+   "timeline/p/ooty-5.jpg",
+   "timeline/p/ooty-6.jpg",
+   "timeline/p/ooty-7.jpg",
+   "timeline/p/ooty-8.jpg"
+  ]
+ },
+ {
+  "title": "College Days",
+  "when": "",
+  "img": "timeline/college-days.jpg",
+  "photos": [
+   "timeline/p/college-days-1.jpg",
+   "timeline/p/college-days-2.jpg",
+   "timeline/p/college-days-3.jpg",
+   "timeline/p/college-days-4.jpg",
+   "timeline/p/college-days-5.jpg",
+   "timeline/p/college-days-6.jpg",
+   "timeline/p/college-days-7.jpg",
+   "timeline/p/college-days-8.jpg",
+   "timeline/p/college-days-9.jpg",
+   "timeline/p/college-days-10.jpg",
+   "timeline/p/college-days-11.jpg",
+   "timeline/p/college-days-12.jpg",
+   "timeline/p/college-days-13.jpg",
+   "timeline/p/college-days-14.jpg",
+   "timeline/p/college-days-15.jpg",
+   "timeline/p/college-days-16.jpg",
+   "timeline/p/college-days-17.jpg"
+  ],
+  "home": false
+ }
 ]
