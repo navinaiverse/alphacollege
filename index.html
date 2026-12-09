@@ -157,6 +157,10 @@ p{margin:0}
 .vw-t span{font-size:.85rem;color:#FDC316;font-weight:600}
 .vw-x{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.6rem;line-height:1;cursor:pointer;flex:none}
 .vw-grid{flex:1;min-height:0;overflow-y:auto;padding:6px max(14px,env(safe-area-inset-left,0px)) 28px;columns:2;column-gap:10px;-webkit-overflow-scrolling:touch}
+.vw-grid.fill{columns:auto;display:grid;grid-template-columns:repeat(var(--c,2),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;overflow:hidden;padding-bottom:max(20px,env(safe-area-inset-bottom,0px))}
+.vw-grid.fill .vw-g{margin:0;height:100%}
+.vw-grid.fill.odd .vw-g:last-child{grid-column:1/-1}
+.vw-grid.fill .vw-g img{height:100%;min-height:0;object-fit:cover;object-position:50% 35%}
 .vw-g{display:block;width:100%;margin:0 0 10px;padding:0;border:0;border-radius:18px;overflow:hidden;background:#1a2150;break-inside:avoid;cursor:pointer;position:relative;transition:transform .15s}
 .vw-g:active{transform:scale(.97)}
 .vw-g img{display:block;width:100%;height:auto;min-height:90px}
@@ -672,9 +676,10 @@ textarea{min-height:96px; resize:vertical}
     var ov=el('div','vw'); ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',t.title);
     var top=el('div','vw-top'), tt=el('div','vw-t'); tt.appendChild(el('b','',t.title)); tt.appendChild(el('span','',(t.when?t.when+' \u00B7 ':'')+list.length+(list.length===1?' photo':' photos')));
     var cl=el('button','vw-x',"\u00D7"); cl.type='button'; cl.setAttribute('aria-label','Close'); top.appendChild(tt); top.appendChild(cl); ov.appendChild(top);
-    var grid=el('div','vw-grid');
+    var grid=el('div','vw-grid'), fill=list.length<=6;
+    if(fill){ grid.className+=' fill'+((list.length>2&&list.length%2)?' odd':''); grid.style.setProperty('--c',list.length<=2?1:2); }
     list.forEach(function(src,i){ var b=el('button','vw-g'); b.type='button'; b.setAttribute('aria-label','Open photo '+(i+1));
-      var im=document.createElement('img'); im.alt=t.title+' photo '+(i+1); im.decoding='async'; im.loading=i<8?'eager':'lazy'; im.src=vMed(src); im.onerror=function(){ im.onerror=null; im.src=src; };
+      var im=document.createElement('img'); im.alt=t.title+' photo '+(i+1); im.decoding='async'; im.loading=i<8?'eager':'lazy'; im.src=fill?src:vMed(src); im.onerror=function(){ im.onerror=null; im.src=src; };
       b.appendChild(im); b.addEventListener('click',function(){ openLb(i); }); grid.appendChild(b); });
     ov.appendChild(grid);
     document.body.appendChild(ov); document.body.style.overflow='hidden';
